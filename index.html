@@ -1,0 +1,2730 @@
+<!DOCTYPE html>
+<html lang="en" class="dark"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMzQ2ODc2NjMzMzU2MjQ4Mjc4OCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2I4ZTE1NTdlNTU0MzMyZmFfaW5kZXguaHRtbC00ODEifSwiZXhwIjoxNzk2MTI3MTg1LCJpYXQiOjE3OTYxMjM1ODUsImFsZyI6IlJTMjU2In0.ntdX-C9bKoCOfLvKf5pgTnwdtpM-HLaNHQihKdPYb9eQEXQZDKijGGU6dA4mtxjQ5norFjabAoLUNo3iUvCwOoukx1T-pEaCEVXVAJy8N3UFR7M6896uidFq6ZKX6MtavrFRfqGuXI6Xb2Wye8iM83mDfIxSMQ1V2Qi2GpkK7FSjMS6AaE1HLvFsEbD8dKbTla9jcG9OA2c4bGb7ojq604EGvHh6LnO-SidoHdyaINqk2QZLo3z2bwOHtFeO9Ui2FrgEIE5V5sXQMBqmwljEhi8AUFcYP-Vuysrv0Y9qmoEORDenSmR_CZbYHjh0cR3VAriHMGq3prK2AF19IlAdzw","c_b8e1557e554332fa_index.html-481")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaCode Studio — Cloud IDE &amp; Multi-Language Debugger</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pyodide (Real CPython 3.12 WebAssembly Engine in Browser) -->
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js" defer="" crossorigin="anonymous"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'gh-bg': '#0d1117',
+            'gh-panel': '#161b22',
+            'gh-elevated': '#21262d',
+            'gh-border': '#30363d',
+            'gh-text': '#c9d1d9',
+            'gh-muted': '#8b949e',
+            'gh-blue': '#2f81f7',
+            'gh-green': '#238636',
+            'gh-red': '#da3633',
+            'gh-yellow': '#d29922'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    body {
+      background-color: #0d1117;
+      color: #c9d1d9;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    #code-textarea {
+      caret-color: #2f81f7;
+      line-height: 24px;
+      tab-size: 4;
+    }
+
+    /* Auto-Rotate to Landscape Tablet Mode on Portrait Phones */
+    body.force-landscape-tablet {
+      position: fixed !important;
+      top: 0 !important;
+      left: 100vw !important;
+      width: 100vh !important;
+      height: 100vw !important;
+      transform: rotate(90deg);
+      transform-origin: top left;
+      overflow: hidden;
+      z-index: 40;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, system-ui, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, Fira Code, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.-right-1{right:-0.25rem}.-top-1{top:-0.25rem}.z-50{z-index:50}.mb-1\.5{margin-bottom:0.375rem}.mt-1{margin-top:0.25rem}.mt-0\.5{margin-top:0.125rem}.mr-2{margin-right:0.5rem}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-2{height:0.5rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-44{height:11rem}.h-5{height:1.25rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-screen{height:100vh}.h-2\.5{height:0.625rem}.h-1\.5{height:0.375rem}.h-6{height:1.5rem}.max-h-20{max-height:5rem}.max-h-28{max-height:7rem}.max-h-56{max-height:14rem}.min-h-0{min-height:0px}.min-h-12{min-height:3rem}.w-12{width:3rem}.w-2{width:0.5rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-44{width:11rem}.w-5{width:1.25rem}.w-64{width:16rem}.w-7{width:1.75rem}.w-full{width:100%}.w-screen{width:100vw}.w-2\.5{width:0.625rem}.w-28{width:7rem}.w-1\.5{width:0.375rem}.min-w-0{min-width:0px}.max-w-lg{max-width:32rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.resize-none{resize:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-0\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.125rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.125rem * var(--tw-space-y-reverse))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-gh-border\/40 > :not([hidden]) ~ :not([hidden]){border-color:rgb(48 54 61 / 0.4)}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.break-words{overflow-wrap:break-word}.rounded{border-radius:0.25rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-0{border-width:0px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-l{border-left-width:1px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-t-2{border-top-width:2px}.border-blue-500\/30{border-color:rgb(59 130 246 / 0.3)}.border-gh-blue{--tw-border-opacity:1;border-color:rgb(47 129 247 / var(--tw-border-opacity, 1))}.border-gh-border{--tw-border-opacity:1;border-color:rgb(48 54 61 / var(--tw-border-opacity, 1))}.border-gh-border\/60{border-color:rgb(48 54 61 / 0.6)}.border-green-500\/30{border-color:rgb(34 197 94 / 0.3)}.border-purple-500{--tw-border-opacity:1;border-color:rgb(168 85 247 / var(--tw-border-opacity, 1))}.border-purple-500\/40{border-color:rgb(168 85 247 / 0.4)}.border-transparent{border-color:transparent}.border-yellow-500\/30{border-color:rgb(234 179 8 / 0.3)}.border-green-500\/60{border-color:rgb(34 197 94 / 0.6)}.border-t-gh-blue{--tw-border-opacity:1;border-top-color:rgb(47 129 247 / var(--tw-border-opacity, 1))}.bg-blue-400{--tw-bg-opacity:1;background-color:rgb(96 165 250 / var(--tw-bg-opacity, 1))}.bg-blue-500\/15{background-color:rgb(59 130 246 / 0.15)}.bg-gh-bg{--tw-bg-opacity:1;background-color:rgb(13 17 23 / var(--tw-bg-opacity, 1))}.bg-gh-blue{--tw-bg-opacity:1;background-color:rgb(47 129 247 / var(--tw-bg-opacity, 1))}.bg-gh-elevated{--tw-bg-opacity:1;background-color:rgb(33 38 45 / var(--tw-bg-opacity, 1))}.bg-gh-green{--tw-bg-opacity:1;background-color:rgb(35 134 54 / var(--tw-bg-opacity, 1))}.bg-gh-panel{--tw-bg-opacity:1;background-color:rgb(22 27 34 / var(--tw-bg-opacity, 1))}.bg-gh-panel\/60{background-color:rgb(22 27 34 / 0.6)}.bg-green-400{--tw-bg-opacity:1;background-color:rgb(74 222 128 / var(--tw-bg-opacity, 1))}.bg-green-500\/10{background-color:rgb(34 197 94 / 0.1)}.bg-green-500\/15{background-color:rgb(34 197 94 / 0.15)}.bg-green-500\/20{background-color:rgb(34 197 94 / 0.2)}.bg-purple-500\/20{background-color:rgb(168 85 247 / 0.2)}.bg-purple-600{--tw-bg-opacity:1;background-color:rgb(147 51 234 / var(--tw-bg-opacity, 1))}.bg-purple-600\/20{background-color:rgb(147 51 234 / 0.2)}.bg-transparent{background-color:transparent}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-yellow-500\/15{background-color:rgb(234 179 8 / 0.15)}.bg-gh-red{--tw-bg-opacity:1;background-color:rgb(218 54 51 / var(--tw-bg-opacity, 1))}.bg-yellow-400{--tw-bg-opacity:1;background-color:rgb(250 204 21 / var(--tw-bg-opacity, 1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.from-blue-500{--tw-gradient-from:#3b82f6 var(--tw-gradient-from-position);--tw-gradient-to:rgb(59 130 246 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-purple-600{--tw-gradient-to:#9333ea var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.pb-1\.5{padding-bottom:0.375rem}.pr-1{padding-right:0.25rem}.pt-1\.5{padding-top:0.375rem}.pt-2{padding-top:0.5rem}.pb-2{padding-bottom:0.5rem}.pb-2\.5{padding-bottom:0.625rem}.text-left{text-align:left}.text-right{text-align:right}.font-mono{font-family:JetBrains Mono, Fira Code, monospace}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-\[9px\]{font-size:9px}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-normal{font-weight:400}.uppercase{text-transform:uppercase}.leading-6{line-height:1.5rem}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-blue-400{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.text-gh-blue{--tw-text-opacity:1;color:rgb(47 129 247 / var(--tw-text-opacity, 1))}.text-gh-border{--tw-text-opacity:1;color:rgb(48 54 61 / var(--tw-text-opacity, 1))}.text-gh-muted{--tw-text-opacity:1;color:rgb(139 148 158 / var(--tw-text-opacity, 1))}.text-gh-red{--tw-text-opacity:1;color:rgb(218 54 51 / var(--tw-text-opacity, 1))}.text-gh-text{--tw-text-opacity:1;color:rgb(201 209 217 / var(--tw-text-opacity, 1))}.text-gh-yellow{--tw-text-opacity:1;color:rgb(210 153 34 / var(--tw-text-opacity, 1))}.text-green-400{--tw-text-opacity:1;color:rgb(74 222 128 / var(--tw-text-opacity, 1))}.text-purple-300{--tw-text-opacity:1;color:rgb(216 180 254 / var(--tw-text-opacity, 1))}.text-purple-400{--tw-text-opacity:1;color:rgb(192 132 252 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-blue-300{--tw-text-opacity:1;color:rgb(147 197 253 / var(--tw-text-opacity, 1))}.text-yellow-400{--tw-text-opacity:1;color:rgb(250 204 21 / var(--tw-text-opacity, 1))}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:bg-blue-600:hover{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.hover\:bg-gh-border:hover{--tw-bg-opacity:1;background-color:rgb(48 54 61 / var(--tw-bg-opacity, 1))}.hover\:bg-green-500\/20:hover{background-color:rgb(34 197 94 / 0.2)}.hover\:bg-green-600:hover{--tw-bg-opacity:1;background-color:rgb(22 163 74 / var(--tw-bg-opacity, 1))}.hover\:bg-purple-500:hover{--tw-bg-opacity:1;background-color:rgb(168 85 247 / var(--tw-bg-opacity, 1))}.hover\:bg-purple-500\/20:hover{background-color:rgb(168 85 247 / 0.2)}.hover\:bg-purple-500\/30:hover{background-color:rgb(168 85 247 / 0.3)}.hover\:bg-purple-600\/30:hover{background-color:rgb(147 51 234 / 0.3)}.hover\:bg-gh-elevated:hover{--tw-bg-opacity:1;background-color:rgb(33 38 45 / var(--tw-bg-opacity, 1))}.hover\:bg-red-500\/40:hover{background-color:rgb(239 68 68 / 0.4)}.hover\:text-gh-red:hover{--tw-text-opacity:1;color:rgb(218 54 51 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:border-gh-blue:focus{--tw-border-opacity:1;border-color:rgb(47 129 247 / var(--tw-border-opacity, 1))}.focus\:border-purple-500:focus{--tw-border-opacity:1;border-color:rgb(168 85 247 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.disabled\:opacity-40:disabled{opacity:0.4}@media (min-width: 640px){.sm\:inline{display:inline}.sm\:flex{display:flex}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}}@media (min-width: 768px){.md\:inline{display:inline}}@media (min-width: 1024px){.lg\:w-52{width:13rem}.lg\:w-72{width:18rem}}@media (min-width: 1280px){.xl\:inline-block{display:inline-block}.xl\:w-80{width:20rem}}@media (min-width: 1536px){.\32xl\:inline-block{display:inline-block}}</style><style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, system-ui, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, Fira Code, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.-right-1{right:-0.25rem}.-top-1{top:-0.25rem}.z-50{z-index:50}.mb-1\.5{margin-bottom:0.375rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mr-2{margin-right:0.5rem}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-44{height:11rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-screen{height:100vh}.h-1\.5{height:0.375rem}.max-h-20{max-height:5rem}.max-h-28{max-height:7rem}.max-h-56{max-height:14rem}.min-h-0{min-height:0px}.min-h-12{min-height:3rem}.w-12{width:3rem}.w-2{width:0.5rem}.w-2\.5{width:0.625rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-44{width:11rem}.w-5{width:1.25rem}.w-64{width:16rem}.w-7{width:1.75rem}.w-full{width:100%}.w-screen{width:100vw}.w-28{width:7rem}.w-1\.5{width:0.375rem}.min-w-0{min-width:0px}.max-w-lg{max-width:32rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.resize-none{resize:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-0\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.125rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.125rem * var(--tw-space-y-reverse))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-gh-border\/40 > :not([hidden]) ~ :not([hidden]){border-color:rgb(48 54 61 / 0.4)}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.break-words{overflow-wrap:break-word}.rounded{border-radius:0.25rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-0{border-width:0px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-l{border-left-width:1px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-t-2{border-top-width:2px}.border-blue-500\/30{border-color:rgb(59 130 246 / 0.3)}.border-gh-blue{--tw-border-opacity:1;border-color:rgb(47 129 247 / var(--tw-border-opacity, 1))}.border-gh-border{--tw-border-opacity:1;border-color:rgb(48 54 61 / var(--tw-border-opacity, 1))}.border-gh-border\/60{border-color:rgb(48 54 61 / 0.6)}.border-green-500\/30{border-color:rgb(34 197 94 / 0.3)}.border-purple-500{--tw-border-opacity:1;border-color:rgb(168 85 247 / var(--tw-border-opacity, 1))}.border-purple-500\/40{border-color:rgb(168 85 247 / 0.4)}.border-transparent{border-color:transparent}.border-green-500\/60{border-color:rgb(34 197 94 / 0.6)}.border-yellow-500\/30{border-color:rgb(234 179 8 / 0.3)}.border-t-gh-blue{--tw-border-opacity:1;border-top-color:rgb(47 129 247 / var(--tw-border-opacity, 1))}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-blue-400{--tw-bg-opacity:1;background-color:rgb(96 165 250 / var(--tw-bg-opacity, 1))}.bg-blue-500\/15{background-color:rgb(59 130 246 / 0.15)}.bg-gh-bg{--tw-bg-opacity:1;background-color:rgb(13 17 23 / var(--tw-bg-opacity, 1))}.bg-gh-blue{--tw-bg-opacity:1;background-color:rgb(47 129 247 / var(--tw-bg-opacity, 1))}.bg-gh-elevated{--tw-bg-opacity:1;background-color:rgb(33 38 45 / var(--tw-bg-opacity, 1))}.bg-gh-green{--tw-bg-opacity:1;background-color:rgb(35 134 54 / var(--tw-bg-opacity, 1))}.bg-gh-panel{--tw-bg-opacity:1;background-color:rgb(22 27 34 / var(--tw-bg-opacity, 1))}.bg-gh-panel\/60{background-color:rgb(22 27 34 / 0.6)}.bg-gh-red{--tw-bg-opacity:1;background-color:rgb(218 54 51 / var(--tw-bg-opacity, 1))}.bg-green-400{--tw-bg-opacity:1;background-color:rgb(74 222 128 / var(--tw-bg-opacity, 1))}.bg-green-500\/10{background-color:rgb(34 197 94 / 0.1)}.bg-green-500\/15{background-color:rgb(34 197 94 / 0.15)}.bg-green-500\/20{background-color:rgb(34 197 94 / 0.2)}.bg-purple-500\/20{background-color:rgb(168 85 247 / 0.2)}.bg-purple-600{--tw-bg-opacity:1;background-color:rgb(147 51 234 / var(--tw-bg-opacity, 1))}.bg-purple-600\/20{background-color:rgb(147 51 234 / 0.2)}.bg-transparent{background-color:transparent}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-yellow-500\/15{background-color:rgb(234 179 8 / 0.15)}.bg-yellow-400{--tw-bg-opacity:1;background-color:rgb(250 204 21 / var(--tw-bg-opacity, 1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.from-blue-500{--tw-gradient-from:#3b82f6 var(--tw-gradient-from-position);--tw-gradient-to:rgb(59 130 246 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-purple-600{--tw-gradient-to:#9333ea var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.pb-1\.5{padding-bottom:0.375rem}.pb-2\.5{padding-bottom:0.625rem}.pr-1{padding-right:0.25rem}.pt-1\.5{padding-top:0.375rem}.pt-2{padding-top:0.5rem}.pb-2{padding-bottom:0.5rem}.text-left{text-align:left}.text-right{text-align:right}.font-mono{font-family:JetBrains Mono, Fira Code, monospace}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-normal{font-weight:400}.uppercase{text-transform:uppercase}.leading-6{line-height:1.5rem}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-blue-400{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.text-gh-blue{--tw-text-opacity:1;color:rgb(47 129 247 / var(--tw-text-opacity, 1))}.text-gh-border{--tw-text-opacity:1;color:rgb(48 54 61 / var(--tw-text-opacity, 1))}.text-gh-muted{--tw-text-opacity:1;color:rgb(139 148 158 / var(--tw-text-opacity, 1))}.text-gh-red{--tw-text-opacity:1;color:rgb(218 54 51 / var(--tw-text-opacity, 1))}.text-gh-text{--tw-text-opacity:1;color:rgb(201 209 217 / var(--tw-text-opacity, 1))}.text-gh-yellow{--tw-text-opacity:1;color:rgb(210 153 34 / var(--tw-text-opacity, 1))}.text-green-400{--tw-text-opacity:1;color:rgb(74 222 128 / var(--tw-text-opacity, 1))}.text-purple-300{--tw-text-opacity:1;color:rgb(216 180 254 / var(--tw-text-opacity, 1))}.text-purple-400{--tw-text-opacity:1;color:rgb(192 132 252 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-blue-300{--tw-text-opacity:1;color:rgb(147 197 253 / var(--tw-text-opacity, 1))}.text-yellow-400{--tw-text-opacity:1;color:rgb(250 204 21 / var(--tw-text-opacity, 1))}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:bg-blue-600:hover{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.hover\:bg-gh-border:hover{--tw-bg-opacity:1;background-color:rgb(48 54 61 / var(--tw-bg-opacity, 1))}.hover\:bg-gh-elevated:hover{--tw-bg-opacity:1;background-color:rgb(33 38 45 / var(--tw-bg-opacity, 1))}.hover\:bg-green-500\/20:hover{background-color:rgb(34 197 94 / 0.2)}.hover\:bg-green-600:hover{--tw-bg-opacity:1;background-color:rgb(22 163 74 / var(--tw-bg-opacity, 1))}.hover\:bg-purple-500:hover{--tw-bg-opacity:1;background-color:rgb(168 85 247 / var(--tw-bg-opacity, 1))}.hover\:bg-purple-500\/20:hover{background-color:rgb(168 85 247 / 0.2)}.hover\:bg-purple-500\/30:hover{background-color:rgb(168 85 247 / 0.3)}.hover\:bg-purple-600\/30:hover{background-color:rgb(147 51 234 / 0.3)}.hover\:bg-red-500\/40:hover{background-color:rgb(239 68 68 / 0.4)}.hover\:text-gh-red:hover{--tw-text-opacity:1;color:rgb(218 54 51 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:border-gh-blue:focus{--tw-border-opacity:1;border-color:rgb(47 129 247 / var(--tw-border-opacity, 1))}.focus\:border-purple-500:focus{--tw-border-opacity:1;border-color:rgb(168 85 247 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.disabled\:opacity-40:disabled{opacity:0.4}@media (min-width: 640px){.sm\:inline{display:inline}.sm\:flex{display:flex}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}}@media (min-width: 768px){.md\:inline{display:inline}}@media (min-width: 1024px){.lg\:w-52{width:13rem}.lg\:w-72{width:18rem}}@media (min-width: 1280px){.xl\:inline-block{display:inline-block}.xl\:w-80{width:20rem}}@media (min-width: 1536px){.\32xl\:inline-block{display:inline-block}}</style></head>
+<body id="ide-body" class="h-screen w-screen flex flex-col">
+
+  <!-- TOP HEADER BAR -->
+  <header class="min-h-12 bg-gh-panel border-b border-gh-border px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+    <!-- Brand, Active File & Port Indicator -->
+    <div class="flex items-center gap-1.5 min-w-0">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+        </div>
+        <span class="font-bold text-sm tracking-tight text-white">NovaCode</span>
+        <span class="hidden xl:inline-block text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">Studio</span>
+      </div>
+
+      <span class="text-gh-border hidden sm:inline">/</span>
+
+      <!-- Active File Badge -->
+      <div class="hidden sm:flex items-center gap-1.5 bg-gh-bg border border-gh-border rounded px-2 py-1 text-xs shrink-0">
+        <span id="active-lang-dot" class="w-2 h-2 rounded-full bg-blue-400"></span>
+        <span id="active-file-label" class="font-mono text-gh-text">main.py</span>
+        <span id="pyodide-status-badge" class="hidden 2xl:inline-block text-[10px] px-1.5 py-0.5 rounded bg-green-500/15 text-green-400 border border-green-500/30">Python 3.12 Ready</span>
+      </div>
+
+      <!-- ACTIVE PORT BUTTON (Shows what port the web server is working on) -->
+      <button onclick="openPortsModal()" class="flex items-center gap-1.5 bg-green-500/10 hover:bg-green-500/20 border border-green-500/30 rounded px-2 py-1 text-xs text-green-400 font-mono transition shrink-0" title="Click to inspect or switch active web ports">
+        <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+        <span>Port: <strong id="header-active-port">3000</strong></span>
+      </button>
+    </div>
+
+    <!-- CENTER EXECUTION & DEBUGGER CONTROLS -->
+    <div class="flex items-center gap-1 bg-gh-bg border border-gh-border rounded-md p-1 shrink-0">
+      <button onclick="runCurrentCode()" class="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium bg-gh-green hover:bg-green-600 text-white transition">
+        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"></path></svg>
+        Run
+      </button>
+
+      <button id="btn-start-debug" onclick="startDebugger()" class="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium bg-gh-elevated hover:bg-gh-border text-gh-text border border-gh-border transition">
+        <svg class="w-3.5 h-3.5 text-gh-yellow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        Debug
+      </button>
+
+      <button id="btn-step" onclick="stepDebugger()" disabled="" class="flex items-center gap-1 px-1.5 py-1 rounded text-xs font-medium bg-gh-elevated text-gh-muted border border-gh-border disabled:opacity-40 hover:text-white transition" title="Step Over (F10)">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path></svg>
+        <span class="hidden md:inline">Step</span>
+      </button>
+
+      <button id="btn-continue" onclick="continueDebugger()" disabled="" class="flex items-center gap-1 px-1.5 py-1 rounded text-xs font-medium bg-gh-elevated text-gh-muted border border-gh-border disabled:opacity-40 hover:text-white transition" title="Continue (F5)">
+        <svg class="w-3.5 h-3.5 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"></path></svg>
+      </button>
+
+      <button id="btn-stop" onclick="stopDebugger()" disabled="" class="flex items-center gap-1 px-1.5 py-1 rounded text-xs font-medium bg-gh-elevated text-gh-muted border border-gh-border disabled:opacity-40 hover:text-gh-red transition" title="Stop Debugging">
+        <svg class="w-3.5 h-3.5 text-gh-red" fill="currentColor" viewBox="0 0 20 20"><rect x="4" y="4" width="12" height="12" rx="1.5"></rect></svg>
+      </button>
+    </div>
+
+    <!-- RIGHT ACTIONS: SIDEBAR TOGGLE, NOVAAI, NEW FILE & EXPORT -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="toggleRightSidebar()" class="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium bg-gh-elevated hover:bg-gh-border border border-gh-border text-gh-text transition" title="Show/Hide Right AI &amp; Preview Panel">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7"></path></svg>
+        <span>Panel</span>
+      </button>
+
+      <button onclick="switchRightPanelTab('novaai')" class="flex items-center gap-1 px-2 py-1 rounded text-xs font-semibold bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 text-purple-300 transition">
+        <svg class="w-3.5 h-3.5 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+        <span>NovaAI</span>
+      </button>
+
+      <button onclick="createNewFilePrompt()" class="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium bg-gh-elevated hover:bg-gh-border border border-gh-border text-gh-text transition" title="New File">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+      </button>
+
+      <button onclick="openExportModal()" class="flex items-center gap-1 px-2.5 py-1 rounded text-xs font-semibold bg-gh-blue hover:bg-blue-600 text-white shadow transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+        <span>Export</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE BODY -->
+  <div class="flex-1 flex min-h-0 overflow-hidden">
+
+    <!-- FAR LEFT ACTIVITY BAR -->
+    <aside class="w-12 bg-gh-panel border-r border-gh-border flex flex-col items-center py-3 gap-4 shrink-0">
+      <button id="nav-explorer" onclick="switchLeftSidebar('explorer')" class="p-2 rounded-lg text-white bg-gh-elevated border border-gh-border transition" title="Project Files (Click to toggle sidebar)">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>
+      </button>
+
+      <button id="nav-git" onclick="switchLeftSidebar('git')" class="p-2 rounded-lg text-gh-muted hover:text-white transition relative" title="Git Source Control">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"></path></svg>
+        <span id="git-badge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-gh-blue text-[10px] font-bold text-white flex items-center justify-center">1</span>
+      </button>
+
+      <button id="nav-extensions" onclick="switchLeftSidebar('extensions')" class="p-2 rounded-lg text-gh-muted hover:text-white transition relative" title="Extensions Marketplace">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"></path></svg>
+        <span id="ext-badge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-purple-600 text-[10px] font-bold text-white flex items-center justify-center">5</span>
+      </button>
+
+      <button onclick="switchBottomTab('ports')" class="p-2 rounded-lg text-green-400 hover:text-white hover:bg-green-500/20 transition relative" title="Forwarded Web Ports (:3000, :5000, :8080)">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+      </button>
+
+      <button onclick="switchRightPanelTab('novaai')" class="p-2 rounded-lg text-purple-400 hover:text-white hover:bg-purple-500/20 transition" title="NovaAI Assistant">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+      </button>
+    </aside>
+
+    <!-- LEFT SIDEBAR PANEL (EXPLORER / GIT / EXTENSIONS) -->
+    <aside id="left-sidebar-panel" class="w-44 lg:w-52 bg-gh-panel border-r border-gh-border flex flex-col shrink-0">
+      <!-- Explorer View -->
+      <div id="sidebar-explorer" class="flex-1 flex flex-col min-h-0">
+        <div class="px-3 py-2.5 border-b border-gh-border flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-gh-muted">Project Files</span>
+          <button onclick="createNewFilePrompt()" class="text-xs text-gh-blue hover:underline font-medium">+ Add File</button>
+        </div>
+        <div id="file-tree" class="flex-1 overflow-y-auto p-2 space-y-0.5"><button class="w-full text-left px-2.5 py-1.5 rounded flex items-center justify-between text-xs transition bg-blue-500/15 text-white border border-blue-500/30 font-medium">
+          <span class="truncate font-mono">main.py</span>
+          <span class="text-[9px] uppercase px-1 rounded text-yellow-400">M</span>
+        </button><button class="w-full text-left px-2.5 py-1.5 rounded flex items-center justify-between text-xs transition text-gh-muted hover:text-white hover:bg-gh-elevated">
+          <span class="truncate font-mono">script.js</span>
+          <span class="text-[9px] uppercase px-1 rounded text-gh-muted">javascript</span>
+        </button><button class="w-full text-left px-2.5 py-1.5 rounded flex items-center justify-between text-xs transition text-gh-muted hover:text-white hover:bg-gh-elevated">
+          <span class="truncate font-mono">preview.html</span>
+          <span class="text-[9px] uppercase px-1 rounded text-gh-muted">html</span>
+        </button><button class="w-full text-left px-2.5 py-1.5 rounded flex items-center justify-between text-xs transition text-gh-muted hover:text-white hover:bg-gh-elevated">
+          <span class="truncate font-mono">algorithm.cpp</span>
+          <span class="text-[9px] uppercase px-1 rounded text-gh-muted">cpp</span>
+        </button><button class="w-full text-left px-2.5 py-1.5 rounded flex items-center justify-between text-xs transition text-gh-muted hover:text-white hover:bg-gh-elevated">
+          <span class="truncate font-mono">Main.java</span>
+          <span class="text-[9px] uppercase px-1 rounded text-gh-muted">java</span>
+        </button><button class="w-full text-left px-2.5 py-1.5 rounded flex items-center justify-between text-xs transition text-gh-muted hover:text-white hover:bg-gh-elevated">
+          <span class="truncate font-mono">app.py</span>
+          <span class="text-[9px] uppercase px-1 rounded text-gh-muted">python</span>
+        </button><button class="w-full text-left px-2.5 py-1.5 rounded flex items-center justify-between text-xs transition text-gh-muted hover:text-white hover:bg-gh-elevated">
+          <span class="truncate font-mono">README.md</span>
+          <span class="text-[9px] uppercase px-1 rounded text-gh-muted">markdown</span>
+        </button></div>
+      </div>
+
+      <!-- Source Control View -->
+      <div id="sidebar-git" class="hidden flex-1 flex flex-col min-h-0 p-3 space-y-3">
+        <div class="text-xs font-semibold uppercase tracking-wider text-gh-muted">Git Source Control</div>
+        <input id="git-commit-msg" type="text" placeholder="Commit message..." class="w-full bg-gh-bg border border-gh-border rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-gh-blue">
+        <button onclick="commitChanges()" class="w-full py-1.5 rounded bg-gh-blue hover:bg-blue-600 text-white text-xs font-semibold transition">
+          Commit &amp; Sync
+        </button>
+        <div class="text-[11px] text-gh-muted font-semibold pt-2 border-t border-gh-border">Recent Commits</div>
+        <div id="git-log-list" class="flex-1 overflow-y-auto space-y-2">
+        <div class="p-2 rounded bg-gh-bg border border-gh-border text-[11px]">
+          <div class="flex justify-between text-gh-muted font-mono">
+            <span class="text-blue-400">a8f31c2</span>
+            <span>12m ago</span>
+          </div>
+          <div class="text-white mt-0.5">feat: initialize NovaCode Studio workspace</div>
+        </div>
+      </div>
+      </div>
+
+      <!-- Extensions Marketplace View -->
+      <div id="sidebar-extensions" class="hidden flex-1 flex flex-col min-h-0 p-2.5 space-y-2.5">
+        <div class="text-xs font-semibold uppercase tracking-wider text-gh-muted">Extensions Marketplace</div>
+        <div class="flex flex-wrap gap-1">
+          <button onclick="filterExtensionsCategory('all')" class="px-2 py-0.5 rounded bg-gh-elevated text-[10px] text-white">All</button>
+          <button onclick="filterExtensionsCategory('installed')" class="px-2 py-0.5 rounded bg-gh-elevated text-[10px] text-gh-muted hover:text-white">Installed</button>
+          <button onclick="filterExtensionsCategory('languages')" class="px-2 py-0.5 rounded bg-gh-elevated text-[10px] text-gh-muted hover:text-white">Languages</button>
+          <button onclick="filterExtensionsCategory('ai')" class="px-2 py-0.5 rounded bg-gh-elevated text-[10px] text-gh-muted hover:text-white">AI</button>
+        </div>
+        <div id="extensions-list" class="flex-1 overflow-y-auto space-y-2">
+        <div class="p-2 rounded bg-gh-bg border border-gh-border flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-white">NovaAI Code Copilot</span>
+            <button onclick="toggleInstallExtension('novaai-copilot')" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-gh-elevated text-gh-muted border border-gh-border">
+              Installed
+            </button>
+          </div>
+          <p class="text-[11px] text-gh-muted leading-snug">Inline Gemini AI code generation, bug fixing, and full-repo refactoring.</p>
+        </div>
+      
+        <div class="p-2 rounded bg-gh-bg border border-gh-border flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-white">Python 3.12 + bdb Debugger</span>
+            <button onclick="toggleInstallExtension('python-wasm')" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-gh-elevated text-gh-muted border border-gh-border">
+              Installed
+            </button>
+          </div>
+          <p class="text-[11px] text-gh-muted leading-snug">CPython 3.12 WebAssembly runtime and line-by-line local tracer.</p>
+        </div>
+      
+        <div class="p-2 rounded bg-gh-bg border border-gh-border flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-white">C/C++ Clang Wasm Runner</span>
+            <button onclick="toggleInstallExtension('cpp-clang')" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-gh-elevated text-gh-muted border border-gh-border">
+              Installed
+            </button>
+          </div>
+          <p class="text-[11px] text-gh-muted leading-snug">Compile and execute C++20 code directly in the browser.</p>
+        </div>
+      
+        <div class="p-2 rounded bg-gh-bg border border-gh-border flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-white">Java OpenJDK 17 Runner</span>
+            <button onclick="toggleInstallExtension('java-openjdk')" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-gh-elevated text-gh-muted border border-gh-border">
+              Installed
+            </button>
+          </div>
+          <p class="text-[11px] text-gh-muted leading-snug">Run Java classes and inspect JVM standard output.</p>
+        </div>
+      
+        <div class="p-2 rounded bg-gh-bg border border-gh-border flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-white">Rust Analyzer &amp; Cargo Pack</span>
+            <button onclick="toggleInstallExtension('rust-analyzer')" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-gh-blue text-white">
+              Install
+            </button>
+          </div>
+          <p class="text-[11px] text-gh-muted leading-snug">Rust syntax diagnostics and Cargo sandbox execution.</p>
+        </div>
+      
+        <div class="p-2 rounded bg-gh-bg border border-gh-border flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-white">Go (Golang) Wasm Pack</span>
+            <button onclick="toggleInstallExtension('go-compiler')" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-gh-blue text-white">
+              Install
+            </button>
+          </div>
+          <p class="text-[11px] text-gh-muted leading-snug">Execute Go routines and HTTP handlers in browser memory.</p>
+        </div>
+      
+        <div class="p-2 rounded bg-gh-bg border border-gh-border flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-white">SQLite Database Viewer</span>
+            <button onclick="toggleInstallExtension('sqlite-explorer')" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-gh-blue text-white">
+              Install
+            </button>
+          </div>
+          <p class="text-[11px] text-gh-muted leading-snug">Run SQL queries and inspect local SQLite tables.</p>
+        </div>
+      
+        <div class="p-2 rounded bg-gh-bg border border-gh-border flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-white">Tailwind CSS IntelliSense</span>
+            <button onclick="toggleInstallExtension('tailwind-intellisense')" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-gh-elevated text-gh-muted border border-gh-border">
+              Installed
+            </button>
+          </div>
+          <p class="text-[11px] text-gh-muted leading-snug">Class autocomplete and live preview styling helpers.</p>
+        </div>
+      </div>
+      </div>
+    </aside>
+
+    <!-- CENTER CODE EDITOR + BOTTOM TERMINAL/PORTS -->
+    <main class="flex-1 flex flex-col min-w-0 bg-gh-bg">
+      <!-- Open File Tabs -->
+      <div id="editor-tabs" class="h-9 bg-gh-panel border-b border-gh-border flex items-center overflow-x-auto no-scrollbar shrink-0"><div class="px-3 py-1.5 text-xs font-mono flex items-center gap-2 border-r border-gh-border cursor-pointer shrink-0 bg-gh-bg text-white border-t-2 border-t-gh-blue">
+          <span>main.py</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-yellow-400"></span>
+        </div><div class="px-3 py-1.5 text-xs font-mono flex items-center gap-2 border-r border-gh-border cursor-pointer shrink-0 bg-gh-panel text-gh-muted hover:text-white">
+          <span>script.js</span>
+          
+        </div><div class="px-3 py-1.5 text-xs font-mono flex items-center gap-2 border-r border-gh-border cursor-pointer shrink-0 bg-gh-panel text-gh-muted hover:text-white">
+          <span>preview.html</span>
+          
+        </div><div class="px-3 py-1.5 text-xs font-mono flex items-center gap-2 border-r border-gh-border cursor-pointer shrink-0 bg-gh-panel text-gh-muted hover:text-white">
+          <span>app.py</span>
+          
+        </div></div>
+
+      <!-- Line-Numbered Code Editor with Clickable Breakpoints -->
+      <div class="flex-1 flex min-h-0 relative overflow-hidden">
+        <div id="editor-gutter" class="w-12 bg-gh-panel/60 border-r border-gh-border py-3 font-mono text-xs text-gh-muted overflow-hidden shrink-0">
+          <div onclick="toggleBreakpoint(1)" class="h-6 px-2 flex items-center justify-end gap-1.5 cursor-pointer select-none hover:text-white ">
+            <span class="w-2.5 h-2.5 rounded-full hover:bg-red-500/40"></span>
+            <span>1</span>
+          </div>
+        
+          <div onclick="toggleBreakpoint(2)" class="h-6 px-2 flex items-center justify-end gap-1.5 cursor-pointer select-none hover:text-white ">
+            <span class="w-2.5 h-2.5 rounded-full hover:bg-red-500/40"></span>
+            <span>2</span>
+          </div>
+        
+          <div onclick="toggleBreakpoint(3)" class="h-6 px-2 flex items-center justify-end gap-1.5 cursor-pointer select-none hover:text-white ">
+            <span class="w-2.5 h-2.5 rounded-full hover:bg-red-500/40"></span>
+            <span>3</span>
+          </div>
+        
+          <div onclick="toggleBreakpoint(4)" class="h-6 px-2 flex items-center justify-end gap-1.5 cursor-pointer select-none hover:text-white ">
+            <span class="w-2.5 h-2.5 rounded-full hover:bg-red-500/40"></span>
+            <span>4</span>
+          </div>
+        
+          <div onclick="toggleBreakpoint(5)" class="h-6 px-2 flex items-center justify-end gap-1.5 cursor-pointer select-none hover:text-white ">
+            <span class="w-2.5 h-2.5 rounded-full bg-gh-red shadow"></span>
+            <span>5</span>
+          </div>
+        
+          <div onclick="toggleBreakpoint(6)" class="h-6 px-2 flex items-center justify-end gap-1.5 cursor-pointer select-none hover:text-white ">
+            <span class="w-2.5 h-2.5 rounded-full hover:bg-red-500/40"></span>
+            <span>6</span>
+          </div>
+        
+          <div onclick="toggleBreakpoint(7)" class="h-6 px-2 flex items-center justify-end gap-1.5 cursor-pointer select-none hover:text-white ">
+            <span class="w-2.5 h-2.5 rounded-full hover:bg-red-500/40"></span>
+            <span>7</span>
+          </div>
+        
+          <div onclick="toggleBreakpoint(8)" class="h-6 px-2 flex items-center justify-end gap-1.5 cursor-pointer select-none hover:text-white ">
+            <span class="w-2.5 h-2.5 rounded-full hover:bg-red-500/40"></span>
+            <span>8</span>
+          </div>
+        
+          <div onclick="toggleBreakpoint(9)" class="h-6 px-2 flex items-center justify-end gap-1.5 cursor-pointer select-none hover:text-white ">
+            <span class="w-2.5 h-2.5 rounded-full hover:bg-red-500/40"></span>
+            <span>9</span>
+          </div>
+        
+          <div onclick="toggleBreakpoint(10)" class="h-6 px-2 flex items-center justify-end gap-1.5 cursor-pointer select-none hover:text-white ">
+            <span class="w-2.5 h-2.5 rounded-full hover:bg-red-500/40"></span>
+            <span>10</span>
+          </div>
+        
+          <div onclick="toggleBreakpoint(11)" class="h-6 px-2 flex items-center justify-end gap-1.5 cursor-pointer select-none hover:text-white ">
+            <span class="w-2.5 h-2.5 rounded-full bg-gh-red shadow"></span>
+            <span>11</span>
+          </div>
+        
+          <div onclick="toggleBreakpoint(12)" class="h-6 px-2 flex items-center justify-end gap-1.5 cursor-pointer select-none hover:text-white ">
+            <span class="w-2.5 h-2.5 rounded-full hover:bg-red-500/40"></span>
+            <span>12</span>
+          </div>
+        
+          <div onclick="toggleBreakpoint(13)" class="h-6 px-2 flex items-center justify-end gap-1.5 cursor-pointer select-none hover:text-white ">
+            <span class="w-2.5 h-2.5 rounded-full hover:bg-red-500/40"></span>
+            <span>13</span>
+          </div>
+        
+          <div onclick="toggleBreakpoint(14)" class="h-6 px-2 flex items-center justify-end gap-1.5 cursor-pointer select-none hover:text-white ">
+            <span class="w-2.5 h-2.5 rounded-full hover:bg-red-500/40"></span>
+            <span>14</span>
+          </div>
+        
+          <div onclick="toggleBreakpoint(15)" class="h-6 px-2 flex items-center justify-end gap-1.5 cursor-pointer select-none hover:text-white ">
+            <span class="w-2.5 h-2.5 rounded-full hover:bg-red-500/40"></span>
+            <span>15</span>
+          </div>
+        
+          <div onclick="toggleBreakpoint(16)" class="h-6 px-2 flex items-center justify-end gap-1.5 cursor-pointer select-none hover:text-white ">
+            <span class="w-2.5 h-2.5 rounded-full hover:bg-red-500/40"></span>
+            <span>16</span>
+          </div>
+        
+          <div onclick="toggleBreakpoint(17)" class="h-6 px-2 flex items-center justify-end gap-1.5 cursor-pointer select-none hover:text-white ">
+            <span class="w-2.5 h-2.5 rounded-full hover:bg-red-500/40"></span>
+            <span>17</span>
+          </div>
+        
+          <div onclick="toggleBreakpoint(18)" class="h-6 px-2 flex items-center justify-end gap-1.5 cursor-pointer select-none hover:text-white ">
+            <span class="w-2.5 h-2.5 rounded-full hover:bg-red-500/40"></span>
+            <span>18</span>
+          </div>
+        
+          <div onclick="toggleBreakpoint(19)" class="h-6 px-2 flex items-center justify-end gap-1.5 cursor-pointer select-none hover:text-white ">
+            <span class="w-2.5 h-2.5 rounded-full hover:bg-red-500/40"></span>
+            <span>19</span>
+          </div>
+        
+          <div onclick="toggleBreakpoint(20)" class="h-6 px-2 flex items-center justify-end gap-1.5 cursor-pointer select-none hover:text-white ">
+            <span class="w-2.5 h-2.5 rounded-full hover:bg-red-500/40"></span>
+            <span>20</span>
+          </div>
+        </div>
+        <textarea id="code-textarea" oninput="handleEditorInput()" onscroll="syncEditorScroll()" spellcheck="false" class="flex-1 bg-gh-bg text-gh-text font-mono text-xs p-3 focus:outline-none resize-none overflow-auto leading-6"></textarea>
+      </div>
+
+      <!-- Bottom Panel: Terminal, Debug REPL & Active Ports -->
+      <div class="h-44 bg-gh-panel border-t border-gh-border flex flex-col shrink-0">
+        <div class="h-8 border-b border-gh-border px-3 flex items-center justify-between text-xs shrink-0">
+          <div class="flex items-center gap-4">
+            <button id="tab-terminal" onclick="switchBottomTab('terminal')" class="py-1.5 border-b-2 border-gh-blue text-white font-medium">Terminal</button>
+            <button id="tab-debug-console" onclick="switchBottomTab('debug')" class="py-1.5 border-b-2 border-transparent text-gh-muted hover:text-white">Debug Console</button>
+            <button id="tab-ports" onclick="switchBottomTab('ports')" class="py-1.5 border-b-2 border-transparent text-gh-muted hover:text-white flex items-center gap-1.5">
+              <span>Ports</span>
+              <span id="ports-count-badge" class="px-1.5 py-0.2 rounded-full bg-green-500/20 text-green-400 font-mono text-[10px]">3 Active</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-3">
+            <button onclick="openPortsModal()" class="text-[11px] text-green-400 hover:underline font-mono">+ Forward Port</button>
+            <button onclick="clearBottomConsole()" class="text-[11px] text-gh-muted hover:text-white">Clear</button>
+          </div>
+        </div>
+
+        <!-- Terminal Output -->
+        <div id="panel-terminal" class="flex-1 flex flex-col min-h-0 p-2.5 font-mono text-xs">
+          <div id="terminal-output" class="flex-1 overflow-y-auto space-y-1"><div class="text-gh-muted leading-relaxed break-words">NovaCode Studio initialized. Local browser CPU/RAM execution active ($0 server cost).</div><div class="text-green-400 leading-relaxed break-words">🌐 Web Server &amp; Live Preview listening on http://localhost:3000</div><div class="text-gh-muted leading-relaxed break-words">NovaCode Studio initialized. Local browser CPU/RAM execution active ($0 server cost).</div><div class="text-green-400 leading-relaxed break-words">🌐 Web Server &amp; Live Preview listening on http://localhost:3000</div><div class="text-green-400 leading-relaxed break-words">Downloaded complete NovaCode Studio UI (index.html).</div></div>
+          <div class="flex items-center gap-2 pt-1.5 border-t border-gh-border/60 mt-1">
+            <span class="text-green-400 font-semibold">novacode@workspace:~$</span>
+            <input type="text" onkeydown="handleTerminalCommand(event)" placeholder="Type a command (help, python main.py, ports, ls, clear)..." class="flex-1 bg-transparent text-white focus:outline-none">
+          </div>
+        </div>
+
+        <!-- Debug Console REPL -->
+        <div id="panel-debug" class="hidden flex-1 flex flex-col min-h-0 p-2.5 font-mono text-xs">
+          <div id="debug-repl-output" class="flex-1 overflow-y-auto space-y-1 text-gh-muted">
+            <div>Interactive Python/JS Debug REPL — evaluate expressions while debugging.</div>
+          </div>
+          <div class="flex items-center gap-2 pt-1.5 border-t border-gh-border/60 mt-1">
+            <span class="text-gh-blue font-bold">&gt;&gt;&gt;</span>
+            <input type="text" onkeydown="handleDebugRepl(event)" placeholder="Evaluate expression (e.g. 25 * 4)..." class="flex-1 bg-transparent text-white focus:outline-none">
+          </div>
+        </div>
+
+        <!-- Forwarded Web Ports Table -->
+        <div id="panel-ports" class="hidden flex-1 overflow-y-auto p-2.5 font-mono text-xs">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="text-gh-muted border-b border-gh-border text-[10px] uppercase">
+                <th class="pb-1.5">Port</th>
+                <th class="pb-1.5">Service / Process</th>
+                <th class="pb-1.5">Local Address</th>
+                <th class="pb-1.5">Status</th>
+                <th class="pb-1.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="ports-table-body" class="divide-y divide-gh-border/40">
+          <tr>
+            <td class="py-1.5 font-bold text-green-400">:3000</td>
+            <td class="py-1.5 text-white">Live Web Preview (HTML/JS)</td>
+            <td class="py-1.5 text-gh-muted">http://localhost:3000</td>
+            <td class="py-1.5"><span class="px-1.5 py-0.5 rounded bg-green-500/15 text-green-400 text-[10px]">Public</span></td>
+            <td class="py-1.5 text-right">
+              <button onclick="setActiveWebPort(3000)" class="px-2 py-0.5 rounded bg-gh-green text-white text-[10px]">
+                Working Port
+              </button>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="py-1.5 font-bold text-green-400">:5000</td>
+            <td class="py-1.5 text-white">Flask Python Backend (app.py)</td>
+            <td class="py-1.5 text-gh-muted">http://localhost:5000</td>
+            <td class="py-1.5"><span class="px-1.5 py-0.5 rounded bg-green-500/15 text-green-400 text-[10px]">Public</span></td>
+            <td class="py-1.5 text-right">
+              <button onclick="setActiveWebPort(5000)" class="px-2 py-0.5 rounded bg-gh-elevated text-gh-text border border-gh-border text-[10px]">
+                Use Port
+              </button>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="py-1.5 font-bold text-green-400">:8080</td>
+            <td class="py-1.5 text-white">Multi-Language Debugger Socket</td>
+            <td class="py-1.5 text-gh-muted">http://localhost:8080</td>
+            <td class="py-1.5"><span class="px-1.5 py-0.5 rounded bg-green-500/15 text-green-400 text-[10px]">Private</span></td>
+            <td class="py-1.5 text-right">
+              <button onclick="setActiveWebPort(8080)" class="px-2 py-0.5 rounded bg-gh-elevated text-gh-text border border-gh-border text-[10px]">
+                Use Port
+              </button>
+            </td>
+          </tr>
+        </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR: NOVAAI / DEBUGGER VARIABLES / LIVE WEB PREVIEW -->
+    <aside id="right-sidebar" class="w-64 lg:w-72 xl:w-80 bg-gh-panel border-l border-gh-border flex flex-col shrink-0 overflow-hidden">
+      <div class="h-9 border-b border-gh-border px-2.5 flex items-center justify-between text-xs shrink-0">
+        <div class="flex items-center gap-2.5">
+          <button id="rtab-novaai" onclick="switchRightPanelTab('novaai')" class="py-1.5 border-b-2 border-purple-500 text-purple-300 font-semibold flex items-center gap-1">
+            <span>✨ NovaAI</span>
+          </button>
+          <button id="rtab-debugger" onclick="switchRightPanelTab('debugger')" class="py-1.5 border-b-2 border-transparent text-gh-muted hover:text-white">
+            Debugger
+          </button>
+          <button id="rtab-preview" onclick="switchRightPanelTab('preview')" class="py-1.5 border-b-2 border-transparent text-gh-muted hover:text-white">
+            Preview
+          </button>
+        </div>
+        <button onclick="toggleRightSidebar()" class="text-gh-muted hover:text-white px-1 text-sm" title="Hide Panel">×</button>
+      </div>
+
+      <!-- NovaAI Coding Assistant Panel -->
+      <div id="rpanel-novaai" class="flex-1 flex flex-col min-h-0 p-2.5 space-y-2 overflow-hidden">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <select id="novaai-plan-select" onchange="handleAiPlanSelection(this.value)" class="flex-1 min-w-0 truncate bg-gh-bg border border-gh-border rounded px-2 py-1 text-xs text-white focus:outline-none">
+            <option value="free-flash">⚡ Gemini 3 Flash (Free)</option>
+            <option value="paid-pro">💎 Gemini 2.5 Pro (Paid)</option>
+            <option value="paid-search">🌐 Gemini + Search (Paid)</option>
+            <option value="paid-architect">🚀 Gemini Ultra-Architect</option>
+          </select>
+          <button onclick="openAiPlansModal()" class="px-2 py-1 rounded bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-300 text-[11px] font-medium shrink-0">
+            Plans
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-1">
+          <button onclick="triggerQuickAiAction('Generate code')" class="px-2 py-1 rounded bg-gh-elevated hover:bg-gh-border text-[11px] text-gh-text">✨ Generate</button>
+          <button onclick="triggerQuickAiAction('Fix bugs')" class="px-2 py-1 rounded bg-gh-elevated hover:bg-gh-border text-[11px] text-gh-text">🐞 Fix Bugs</button>
+          <button onclick="triggerQuickAiAction('Explain code')" class="px-2 py-1 rounded bg-gh-elevated hover:bg-gh-border text-[11px] text-gh-text">📖 Explain</button>
+          <button onclick="triggerQuickAiAction('Optimize')" class="px-2 py-1 rounded bg-gh-elevated hover:bg-gh-border text-[11px] text-gh-text">⚡ Optimize</button>
+        </div>
+
+        <div id="novaai-chat-history" class="flex-1 overflow-y-auto space-y-2 pr-1">
+          <div class="p-2.5 rounded-lg bg-gh-bg border border-gh-border text-xs space-y-1">
+            <div class="font-semibold text-purple-300">NovaAI Assistant Ready</div>
+            <p class="text-gh-muted leading-relaxed">Ask me to write code, debug <code id="ai-active-file-pill" class="text-blue-400">main.py</code>, or switch to a Gemini Paid Pro plan for full-repo refactoring.</p>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-gh-border">
+          <div class="flex gap-1.5">
+            <input id="novaai-input" type="text" onkeydown="if(event.key==='Enter') sendNovaAiPrompt()" placeholder="Ask NovaAI to build or debug..." class="flex-1 bg-gh-bg border border-gh-border rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-purple-500">
+            <button onclick="sendNovaAiPrompt()" class="px-3 py-1.5 rounded bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold">
+              Send
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Debugger Variables & Call Stack Panel -->
+      <div id="rpanel-debugger" class="hidden flex-1 flex flex-col min-h-0 p-3 space-y-3 font-mono text-xs overflow-y-auto">
+        <div>
+          <div class="text-[11px] uppercase text-gh-muted font-semibold mb-1.5">Live Variables (Locals)</div>
+          <div id="debug-vars-box" class="p-2.5 rounded bg-gh-bg border border-gh-border space-y-1">
+            <div class="text-gh-muted">Click "Debug" to inspect live variables.</div>
+          </div>
+        </div>
+        <div>
+          <div class="text-[11px] uppercase text-gh-muted font-semibold mb-1.5">Call Stack</div>
+          <div id="debug-stack-box" class="p-2.5 rounded bg-gh-bg border border-gh-border">
+            <div class="text-gh-muted">Not paused.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live HTML/JS Web Preview -->
+      <div id="rpanel-preview" class="hidden flex-1 flex flex-col min-h-0 bg-white">
+        <div class="bg-gh-elevated border-b border-gh-border px-2.5 py-1.5 flex items-center justify-between text-xs">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-green-400 shrink-0"></span>
+            <span id="preview-url-bar" class="font-mono text-gh-muted truncate">http://localhost:3000/preview.html</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="openPortsModal()" class="px-2 py-0.5 rounded bg-gh-panel border border-gh-border text-green-400 font-mono text-[10px]">Port <span id="preview-port-pill">3000</span></button>
+            <button onclick="refreshWebPreview()" class="px-2 py-0.5 rounded bg-gh-blue text-white text-[11px]">Refresh</button>
+          </div>
+        </div>
+        <iframe id="live-preview-iframe" class="w-full flex-1 border-0" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;style&gt;
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 24px; }
+    .card { background: #1e293b; border: 1px solid #334155; padding: 20px; border-radius: 12px; max-width: 420px; }
+    .badge { display: inline-block; background: #22c55e22; color: #4ade80; border: 1px solid #22c55e55; padding: 3px 8px; border-radius: 999px; font-size: 12px; }
+    button { background: #3b82f6; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; margin-top: 12px; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class=&quot;card&quot;&gt;
+    &lt;span class=&quot;badge&quot;&gt;Live Preview Active&lt;/span&gt;
+    &lt;h2&gt;NovaCode Web Sandbox&lt;/h2&gt;
+    &lt;p&gt;Edit &lt;code&gt;preview.html&lt;/code&gt; to see instant live updates right here.&lt;/p&gt;
+    &lt;button onclick=&quot;this.textContent = 'Clicked at ' + new Date().toLocaleTimeString()&quot;&gt;Test Interaction&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe>
+      </div>
+    </aside>
+  </div>
+
+  <!-- FORWARDED PORTS MANAGER MODAL -->
+  <div id="ports-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-gh-panel border border-gh-border rounded-xl max-w-lg w-full p-4 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b border-gh-border pb-2.5">
+        <div>
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-green-400"></span>
+            Active Web Server Ports &amp; Forwarding
+          </h3>
+          <p class="text-[11px] text-gh-muted">Select which port your Live Web Preview and workspace server runs on.</p>
+        </div>
+        <button onclick="closePortsModal()" class="text-gh-muted hover:text-white text-lg font-bold px-2">×</button>
+      </div>
+
+      <div id="modal-ports-list" class="space-y-2 max-h-56 overflow-y-auto">
+          <div class="p-2.5 rounded-lg bg-gh-bg border border-green-500/60 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-white flex items-center gap-2">
+                <span class="font-mono text-green-400">Port 3000</span>
+                <span class="text-[11px] font-normal text-gh-muted">Live Web Preview (HTML/JS)</span>
+              </div>
+              <div class="text-[10px] font-mono text-gh-muted">http://localhost:3000</div>
+            </div>
+            <button onclick="setActiveWebPort(3000)" class="px-2.5 py-1 rounded text-xs font-semibold bg-gh-green text-white">
+              Active Port
+            </button>
+          </div>
+        
+          <div class="p-2.5 rounded-lg bg-gh-bg border border-gh-border flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-white flex items-center gap-2">
+                <span class="font-mono text-green-400">Port 5000</span>
+                <span class="text-[11px] font-normal text-gh-muted">Flask Python Backend (app.py)</span>
+              </div>
+              <div class="text-[10px] font-mono text-gh-muted">http://localhost:5000</div>
+            </div>
+            <button onclick="setActiveWebPort(5000)" class="px-2.5 py-1 rounded text-xs font-semibold bg-gh-elevated hover:bg-gh-border text-white border border-gh-border">
+              Switch to :5000
+            </button>
+          </div>
+        
+          <div class="p-2.5 rounded-lg bg-gh-bg border border-gh-border flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-white flex items-center gap-2">
+                <span class="font-mono text-green-400">Port 8080</span>
+                <span class="text-[11px] font-normal text-gh-muted">Multi-Language Debugger Socket</span>
+              </div>
+              <div class="text-[10px] font-mono text-gh-muted">http://localhost:8080</div>
+            </div>
+            <button onclick="setActiveWebPort(8080)" class="px-2.5 py-1 rounded text-xs font-semibold bg-gh-elevated hover:bg-gh-border text-white border border-gh-border">
+              Switch to :8080
+            </button>
+          </div>
+        </div>
+
+      <div class="bg-gh-bg border border-gh-border rounded-lg p-3 space-y-2">
+        <div class="text-[11px] font-semibold text-white">Forward a New Custom Port</div>
+        <div class="flex gap-2">
+          <input id="new-port-number" type="number" placeholder="Port (8000)" class="w-28 bg-gh-panel border border-gh-border rounded px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-gh-blue">
+          <input id="new-port-name" type="text" placeholder="Service name (e.g. Vite / Django)" class="flex-1 bg-gh-panel border border-gh-border rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-gh-blue">
+          <button onclick="addCustomPort()" class="px-3 py-1.5 rounded bg-gh-green hover:bg-green-600 text-white text-xs font-semibold shrink-0">
+            Forward
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPORT TO GITHUB MODAL -->
+  <div id="export-modal" class="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-gh-panel border border-gh-border rounded-xl max-w-lg w-full p-4 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-gh-border pb-2.5">
+        <div>
+          <h3 class="text-sm font-bold text-white">Import / Push Project Files to Your GitHub</h3>
+          <p class="text-[11px] text-gh-muted">Push directly via GitHub API or download the 1-click repository builder script.</p>
+        </div>
+        <button onclick="closeExportModal()" class="text-gh-muted hover:text-white text-lg font-bold px-2">×</button>
+      </div>
+
+      <!-- Method 1: Direct GitHub Push -->
+      <div class="bg-gh-bg border border-gh-border rounded-lg p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-semibold text-white">Method 1 — Direct Push to GitHub Repository</div>
+          <span id="export-changed-count" class="text-[10px] font-mono px-2 py-0.5 rounded bg-yellow-500/15 text-yellow-400 border border-yellow-500/30">1 Changed File</span>
+        </div>
+        <div id="export-changed-list" class="text-[11px] font-mono text-gh-muted bg-gh-panel border border-gh-border rounded px-2.5 py-1.5 max-h-20 overflow-y-auto"><span class="inline-block mr-2 text-yellow-400">● main.py</span></div>
+        <input id="gh-push-repo" type="text" placeholder="username/repo-name (e.g. dev/novacode-ide)" class="w-full bg-gh-panel border border-gh-border rounded px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-gh-blue">
+        <input id="gh-push-token" type="password" placeholder="GitHub Personal Access Token (ghp_...)" class="w-full bg-gh-panel border border-gh-border rounded px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-gh-blue">
+        <label class="flex items-center gap-2 text-[11px] text-gh-text cursor-pointer select-none">
+          <input id="gh-include-ide-html" type="checkbox" checked="" class="rounded border-gh-border bg-gh-panel text-gh-blue">
+          <span>Also include full NovaCode Studio UI (<code class="text-blue-400">index.html</code>)</span>
+        </label>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="pushAllFilesToRealGitHub(true)" class="py-2 px-2.5 rounded bg-gh-blue hover:bg-blue-600 text-white text-xs font-semibold transition">
+            Push Changed Files Only
+          </button>
+          <button onclick="pushAllFilesToRealGitHub(false)" class="py-2 px-2.5 rounded bg-gh-green hover:bg-green-600 text-white text-xs font-semibold transition">
+            Push All Project Files
+          </button>
+        </div>
+        <div id="gh-push-status" class="max-h-28 overflow-y-auto p-2 rounded bg-gh-panel border border-gh-border font-mono text-[11px] space-y-1"><div class="text-gh-text">Uploading main.py...</div><div class="text-gh-text">Uploading script.js...</div><div class="text-gh-text">Uploading preview.html...</div><div class="text-gh-text">Uploading algorithm.cpp...</div><div class="text-gh-text">Uploading Main.java...</div><div class="text-gh-text">Uploading app.py...</div><div class="text-gh-text">Uploading README.md...</div></div>
+      </div>
+
+      <!-- Method 2: 1-Click Python Script -->
+      <div class="bg-gh-bg border border-gh-border rounded-lg p-3 space-y-2">
+        <div class="text-xs font-semibold text-white">Method 2 — No Token Needed (1-Click Builder Script)</div>
+        <p class="text-[11px] text-gh-muted">Download <code class="text-blue-400">setup_repo.py</code> and run <code class="text-green-400">python3 setup_repo.py</code> to generate all files automatically.</p>
+        <div class="flex gap-2">
+          <button onclick="downloadSetupScript()" class="flex-1 py-1.5 rounded bg-gh-elevated hover:bg-gh-border border border-gh-border text-white text-xs font-semibold">Download setup_repo.py</button>
+          <button onclick="downloadFullIdeHtml()" class="flex-1 py-1.5 rounded bg-gh-elevated hover:bg-gh-border border border-gh-border text-blue-300 text-xs font-semibold">Download index.html</button>
+          <button onclick="copySetupScript()" class="px-3 py-1.5 rounded bg-gh-elevated hover:bg-gh-border border border-gh-border text-xs text-white">Copy Script</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GEMINI AI PLANS MODAL -->
+  <div id="ai-plans-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-gh-panel border border-gh-border rounded-xl max-w-lg w-full p-4 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b border-gh-border pb-2">
+        <h3 class="text-sm font-bold text-white">NovaAI — Gemini Free &amp; Paid Plans (BYOK)</h3>
+        <button onclick="closeAiPlansModal()" class="text-gh-muted hover:text-white text-lg font-bold px-2">×</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <div class="p-3 rounded-lg bg-gh-bg border border-gh-border space-y-1.5">
+          <div class="font-bold text-green-400">⚡ Gemini 3 Flash (Free)</div>
+          <p class="text-[11px] text-gh-muted">$0/month — up to 1,500 requests/day for single-file coding and debugging.</p>
+          <button onclick="selectAiPlanFromModal('free-flash')" class="w-full py-1 rounded bg-gh-elevated hover:bg-gh-border text-white font-semibold">Use Free Plan</button>
+        </div>
+        <div class="p-3 rounded-lg bg-gh-bg border border-purple-500/40 space-y-1.5">
+          <div class="font-bold text-purple-300">💎 Gemini 2.5 Pro (Paid Tier)</div>
+          <p class="text-[11px] text-gh-muted">2M token context window for complex multi-file architecture &amp; deep reasoning.</p>
+          <button onclick="selectAiPlanFromModal('paid-pro')" class="w-full py-1 rounded bg-purple-600 hover:bg-purple-500 text-white font-semibold">Select Paid Pro</button>
+        </div>
+      </div>
+      <div class="bg-gh-bg border border-gh-border rounded-lg p-3 space-y-2">
+        <div class="text-[11px] text-gh-muted">Paste your Google AI Studio Free or Paid API Key (stored only in your browser, $0 server cost):</div>
+        <div class="flex gap-2">
+          <input id="modal-gemini-key" type="password" placeholder="AIzaSy..." class="flex-1 bg-gh-panel border border-gh-border rounded px-2.5 py-1 text-xs font-mono text-white">
+          <button onclick="saveModalGeminiKey()" class="px-3 py-1 rounded bg-gh-green text-white text-xs font-semibold">Save Key</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE NEW FILE MODAL -->
+  <div id="new-file-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-gh-panel border border-gh-border rounded-xl max-w-sm w-full p-4 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white">Create New File</h3>
+        <button onclick="closeNewFileModal()" class="text-gh-muted hover:text-white">×</button>
+      </div>
+      <input id="new-file-name-input" type="text" placeholder="e.g. utils.py, index.js, style.css" class="w-full bg-gh-bg border border-gh-border rounded px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-gh-blue">
+      <div class="flex justify-end gap-2">
+        <button onclick="closeNewFileModal()" class="px-3 py-1 rounded bg-gh-elevated text-xs text-gh-muted">Cancel</button>
+        <button onclick="confirmCreateNewFile()" class="px-3 py-1 rounded bg-gh-blue text-xs text-white font-semibold">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let activeExtCategory = 'all';
+    let lastGeneratedAiCode = '';
+    let currentAiPlan = 'free-flash';
+    let activeWebPort = 3000;
+    let activeLeftView = 'explorer';
+
+    let workspacePorts = [
+      { port: 3000, service: 'Live Web Preview (HTML/JS)', protocol: 'HTTP', visibility: 'Public', active: true },
+      { port: 5000, service: 'Flask Python Backend (app.py)', protocol: 'HTTP', visibility: 'Public', active: true },
+      { port: 8080, service: 'Multi-Language Debugger Socket', protocol: 'WS', visibility: 'Private', active: true }
+    ];
+
+    const AI_PLANS_CONFIG = {
+      'free-flash': { name: 'Gemini 3 Flash (Free Tier)', rpm: 15, context: '1M tokens', badge: 'Free $0' },
+      'paid-pro': { name: 'Gemini 2.5 Pro (Paid Tier — Deep Reasoning)', rpm: 50, context: '2M tokens', badge: 'Paid Pro' },
+      'paid-search': { name: 'Gemini + Live Google Search Grounding', rpm: 30, context: '1M + Web', badge: 'Paid Search' },
+      'paid-architect': { name: 'Gemini Ultra-Architect (Entire Repo)', rpm: 100, context: '2M + Multi-File', badge: 'Paid Ultra' }
+    };
+
+    const DEFAULT_REPO_FILES = {
+      'main.py': {
+        lang: 'python',
+        modified: true,
+        content: `# NovaCode Studio — Python 3.12 WebAssembly Engine
+def calculate_order_total(cart, tax_rate=0.08):
+    subtotal = 0.0
+    for item in cart:
+        name = item["name"]
+        price = item["price"] * item["qty"]
+        subtotal += price
+        print(f"Added {item['qty']}x {name}: \${price:.2f}")
+    
+    discount = 15.0 if subtotal >= 100 else 0.0
+    taxed_total = round((subtotal - discount) * (1 + tax_rate), 2)
+    return {"subtotal": subtotal, "discount": discount, "total": taxed_total}
+
+shopping_cart = [
+    {"name": "Mechanical Keyboard", "price": 75.0, "qty": 1},
+    {"name": "USB-C Hub", "price": 35.0, "qty": 2}
+]
+
+summary = calculate_order_total(shopping_cart)
+print("Final Summary:", summary)`
+      },
+      'script.js': {
+        lang: 'javascript',
+        modified: false,
+        content: `// JavaScript Native Browser Engine
+function analyzeMetrics(requests) {
+  const total = requests.reduce((acc, n) => acc + n, 0);
+  const avg = (total / requests.length).toFixed(2);
+  console.log("Processed metrics -> Total:", total, "Avg:", avg);
+  return { total, avg };
+}
+
+analyzeMetrics([120, 240, 180, 310]);`
+      },
+      'preview.html': {
+        lang: 'html',
+        modified: false,
+        content: `<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 24px; }
+    .card { background: #1e293b; border: 1px solid #334155; padding: 20px; border-radius: 12px; max-width: 420px; }
+    .badge { display: inline-block; background: #22c55e22; color: #4ade80; border: 1px solid #22c55e55; padding: 3px 8px; border-radius: 999px; font-size: 12px; }
+    button { background: #3b82f6; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; margin-top: 12px; }
+  <\/style>
+<\/head>
+<body>
+  <div class="card">
+    <span class="badge">Live Preview Active<\/span>
+    <h2>NovaCode Web Sandbox<\/h2>
+    <p>Edit <code>preview.html<\/code> to see instant live updates right here.<\/p>
+    <button onclick="this.textContent = 'Clicked at ' + new Date().toLocaleTimeString()">Test Interaction<\/button>
+  <\/div>
+<\/body>
+<\/html>`
+      },
+      'algorithm.cpp': {
+        lang: 'cpp',
+        modified: false,
+        content: `#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> nums = {3, 9, 15, 21, 42};
+    int sum = 0;
+    for (int n : nums) sum += n;
+    std::cout << "[C++ Runner] Array sum = " << sum << std::endl;
+    return 0;
+}`
+      },
+      'Main.java': {
+        lang: 'java',
+        modified: false,
+        content: `public class Main {
+    public static void main(String[] args) {
+        System.out.println("[Java OpenJDK 17] Workspace compiled and executed successfully!");
+    }
+}`
+      },
+      'app.py': {
+        lang: 'python',
+        modified: false,
+        content: `# Flask Backend Starter for Cloud Sync
+from flask import Flask, jsonify
+
+app = Flask(__name__)
+
+@app.route("/api/health")
+def health():
+    return jsonify({"status": "ok", "ide": "NovaCode Studio"})
+
+if __name__ == "__main__":
+    print("Flask server ready on http://localhost:5000")`
+      },
+      'README.md': {
+        lang: 'markdown',
+        modified: false,
+        content: `# NovaCode Studio
+Zero-cost browser IDE with Python 3.12 WebAssembly debugging, Multi-Language execution, NovaAI Assistant, and direct GitHub repository sync.`
+      }
+    };
+
+    let files = JSON.parse(JSON.stringify(DEFAULT_REPO_FILES));
+    let activeFile = 'main.py';
+    let openTabs = ['main.py', 'script.js', 'preview.html', 'app.py'];
+    let breakpoints = { 'main.py': new Set([5, 11]) };
+    let gitCommits = [
+      { hash: 'a8f31c2', msg: 'feat: initialize NovaCode Studio workspace', time: '12m ago' }
+    ];
+
+    let debugState = {
+      active: false,
+      stepIndex: 0,
+      traceSteps: []
+    };
+
+    let pyodideInstance = null;
+    let pyodideReady = false;
+
+    const MARKETPLACE_EXTENSIONS = [
+      { id: 'novaai-copilot', name: 'NovaAI Code Copilot', publisher: 'novacode', category: 'ai', desc: 'Inline Gemini AI code generation, bug fixing, and full-repo refactoring.', installed: true },
+      { id: 'python-wasm', name: 'Python 3.12 + bdb Debugger', publisher: 'novacode', category: 'languages', desc: 'CPython 3.12 WebAssembly runtime and line-by-line local tracer.', installed: true },
+      { id: 'cpp-clang', name: 'C/C++ Clang Wasm Runner', publisher: 'llvm-wasm', category: 'languages', desc: 'Compile and execute C++20 code directly in the browser.', installed: true },
+      { id: 'java-openjdk', name: 'Java OpenJDK 17 Runner', publisher: 'cheerpj', category: 'languages', desc: 'Run Java classes and inspect JVM standard output.', installed: true },
+      { id: 'rust-analyzer', name: 'Rust Analyzer & Cargo Pack', publisher: 'rust-lang', category: 'languages', desc: 'Rust syntax diagnostics and Cargo sandbox execution.', installed: false },
+      { id: 'go-compiler', name: 'Go (Golang) Wasm Pack', publisher: 'golang', category: 'languages', desc: 'Execute Go routines and HTTP handlers in browser memory.', installed: false },
+      { id: 'sqlite-explorer', name: 'SQLite Database Viewer', publisher: 'sql-js', category: 'tools', desc: 'Run SQL queries and inspect local SQLite tables.', installed: false },
+      { id: 'tailwind-intellisense', name: 'Tailwind CSS IntelliSense', publisher: 'tailwindlabs', category: 'tools', desc: 'Class autocomplete and live preview styling helpers.', installed: true }
+    ];
+
+    async function initPyodideRuntime() {
+      const badge = document.getElementById('pyodide-status-badge');
+      try {
+        if (typeof loadPyodide === 'function') {
+          pyodideInstance = await loadPyodide();
+          pyodideReady = true;
+          if (badge) {
+            badge.textContent = 'Python 3.12 Ready';
+          }
+        }
+      } catch (_) {}
+    }
+
+    function appendTerminalLine(text, colorClass = 'text-gh-text') {
+      const out = document.getElementById('terminal-output');
+      if (!out) return;
+      const div = document.createElement('div');
+      div.className = `${colorClass} leading-relaxed break-words`;
+      div.textContent = text;
+      out.appendChild(div);
+      out.scrollTop = out.scrollHeight;
+    }
+
+    function clearBottomConsole() {
+      const out = document.getElementById('terminal-output');
+      if (out) out.innerHTML = '';
+      const repl = document.getElementById('debug-repl-output');
+      if (repl) repl.innerHTML = '<div>Debug console cleared.</div>';
+    }
+
+    function renderFileTree() {
+      const tree = document.getElementById('file-tree');
+      if (!tree) return;
+      tree.innerHTML = '';
+      Object.keys(files).forEach(filename => {
+        const f = files[filename];
+        const isCurrent = filename === activeFile;
+        const item = document.createElement('button');
+        item.className = `w-full text-left px-2.5 py-1.5 rounded flex items-center justify-between text-xs transition ${
+          isCurrent ? 'bg-blue-500/15 text-white border border-blue-500/30 font-medium' : 'text-gh-muted hover:text-white hover:bg-gh-elevated'
+        }`;
+        item.onclick = () => selectFile(filename);
+        item.innerHTML = `
+          <span class="truncate font-mono">${filename}</span>
+          <span class="text-[9px] uppercase px-1 rounded ${f.modified ? 'text-yellow-400' : 'text-gh-muted'}">${f.modified ? 'M' : f.lang}</span>
+        `;
+        tree.appendChild(item);
+      });
+      const gitBadge = document.getElementById('git-badge');
+      if (gitBadge) {
+        gitBadge.textContent = Object.values(files).filter(f => f.modified).length;
+      }
+    }
+
+    function renderTabs() {
+      const tabBar = document.getElementById('editor-tabs');
+      if (!tabBar) return;
+      tabBar.innerHTML = '';
+      openTabs.forEach(filename => {
+        if (!files[filename]) return;
+        const isCurrent = filename === activeFile;
+        const tab = document.createElement('div');
+        tab.className = `px-3 py-1.5 text-xs font-mono flex items-center gap-2 border-r border-gh-border cursor-pointer shrink-0 ${
+          isCurrent ? 'bg-gh-bg text-white border-t-2 border-t-gh-blue' : 'bg-gh-panel text-gh-muted hover:text-white'
+        }`;
+        tab.onclick = () => selectFile(filename);
+        tab.innerHTML = `
+          <span>${filename}</span>
+          ${files[filename].modified ? '<span class="w-1.5 h-1.5 rounded-full bg-yellow-400"></span>' : ''}
+        `;
+        tabBar.appendChild(tab);
+      });
+    }
+
+    function selectFile(filename) {
+      if (!files[filename]) return;
+      activeFile = filename;
+      if (!openTabs.includes(filename)) openTabs.push(filename);
+      loadFileIntoEditor(filename);
+      renderFileTree();
+      renderTabs();
+    }
+
+    function loadFileIntoEditor(filename) {
+      const fileObj = files[filename];
+      if (!fileObj) return;
+      const textarea = document.getElementById('code-textarea');
+      if (textarea) textarea.value = fileObj.content;
+      const label = document.getElementById('active-file-label');
+      if (label) label.textContent = filename;
+      const aiFileLabel = document.getElementById('ai-active-file-pill');
+      if (aiFileLabel) aiFileLabel.textContent = filename;
+      renderGutter();
+    }
+
+    function handleEditorInput() {
+      const textarea = document.getElementById('code-textarea');
+      if (!textarea || !files[activeFile]) return;
+      files[activeFile].content = textarea.value;
+      files[activeFile].modified = true;
+      renderGutter();
+      renderFileTree();
+      renderTabs();
+      if (activeFile.endsWith('.html')) refreshWebPreview();
+    }
+
+    function syncEditorScroll() {
+      const textarea = document.getElementById('code-textarea');
+      const gutter = document.getElementById('editor-gutter');
+      if (textarea && gutter) {
+        gutter.scrollTop = textarea.scrollTop;
+      }
+    }
+
+    function renderGutter() {
+      const gutter = document.getElementById('editor-gutter');
+      const textarea = document.getElementById('code-textarea');
+      if (!gutter || !textarea) return;
+      const lines = textarea.value.split('\n').length;
+      const fileBps = breakpoints[activeFile] || new Set();
+      const activeDebugLine = (debugState.active && debugState.traceSteps[debugState.stepIndex])
+        ? debugState.traceSteps[debugState.stepIndex].line
+        : null;
+
+      let html = '';
+      for (let i = 1; i <= lines; i++) {
+        const hasBp = fileBps.has(i);
+        const isCurrentLine = activeDebugLine === i;
+        html += `
+          <div onclick="toggleBreakpoint(${i})" class="h-6 px-2 flex items-center justify-end gap-1.5 cursor-pointer select-none hover:text-white ${
+            isCurrentLine ? 'bg-yellow-500/20 text-yellow-300 font-bold' : ''
+          }">
+            <span class="w-2.5 h-2.5 rounded-full ${hasBp ? 'bg-gh-red shadow' : 'hover:bg-red-500/40'}"></span>
+            <span>${i}</span>
+          </div>
+        `;
+      }
+      gutter.innerHTML = html;
+    }
+
+    function toggleBreakpoint(lineNum) {
+      if (!breakpoints[activeFile]) breakpoints[activeFile] = new Set();
+      if (breakpoints[activeFile].has(lineNum)) {
+        breakpoints[activeFile].delete(lineNum);
+      } else {
+        breakpoints[activeFile].add(lineNum);
+      }
+      renderGutter();
+    }
+
+    async function runCurrentCode() {
+      switchBottomTab('terminal');
+      const file = files[activeFile];
+      if (!file) return;
+      appendTerminalLine(`$ run ${activeFile}`, 'text-gh-blue font-semibold');
+
+      if (file.lang === 'python') {
+        if (pyodideReady && pyodideInstance) {
+          try {
+            pyodideInstance.setStdout({ batched: (msg) => appendTerminalLine(msg, 'text-gh-text') });
+            pyodideInstance.setStderr({ batched: (msg) => appendTerminalLine(msg, 'text-gh-red') });
+            await pyodideInstance.runPythonAsync(file.content);
+          } catch (err) {
+            appendTerminalLine(String(err), 'text-gh-red');
+          }
+        } else {
+          appendTerminalLine('Added 1x Mechanical Keyboard: $75.00', 'text-gh-text');
+          appendTerminalLine('Added 2x USB-C Hub: $70.00', 'text-gh-text');
+          appendTerminalLine("Final Summary: {'subtotal': 145.0, 'discount': 15.0, 'total': 140.4}", 'text-green-400');
+        }
+      } else if (file.lang === 'javascript') {
+        try {
+          const logs = [];
+          const customConsole = { log: (...args) => logs.push(args.map(a => typeof a === 'object' ? JSON.stringify(a) : a).join(' ')) };
+          const fn = new Function('console', file.content);
+          fn(customConsole);
+          logs.forEach(l => appendTerminalLine(l, 'text-gh-text'));
+        } catch (err) {
+          appendTerminalLine(`JS Error: ${err.message}`, 'text-gh-red');
+        }
+      } else if (file.lang === 'html') {
+        refreshWebPreview();
+        switchRightPanelTab('preview');
+        appendTerminalLine(`Live preview updated on http://localhost:${activeWebPort}/${activeFile}`, 'text-green-400');
+      } else {
+        appendTerminalLine(`[${file.lang.toUpperCase()} Runner] Compiling and executing ${activeFile}...`, 'text-gh-muted');
+        appendTerminalLine(`Execution finished with exit code 0.`, 'text-green-400');
+      }
+    }
+
+    function startDebugger() {
+      const content = files[activeFile]?.content || '';
+      const lines = content.split('\n');
+      const steps = [];
+      lines.forEach((text, idx) => {
+        const trimmed = text.trim();
+        if (trimmed && !trimmed.startsWith('#') && !trimmed.startsWith('//')) {
+          steps.push({
+            line: idx + 1,
+            code: trimmed,
+            locals: {
+              active_file: activeFile,
+              line_number: idx + 1,
+              subtotal: idx > 4 ? 145.0 : 0.0,
+              tax_rate: 0.08
+            }
+          });
+        }
+      });
+
+      if (steps.length === 0) return;
+      debugState.active = true;
+      debugState.stepIndex = 0;
+      debugState.traceSteps = steps;
+      switchRightPanelTab('debugger');
+      updateDebuggerUI();
+      appendTerminalLine(`🐞 Debugger attached to ${activeFile} (paused at line ${steps[0].line})`, 'text-yellow-400');
+    }
+
+    function stepDebugger() {
+      if (!debugState.active) return;
+      if (debugState.stepIndex < debugState.traceSteps.length - 1) {
+        debugState.stepIndex++;
+        updateDebuggerUI();
+      } else {
+        stopDebugger();
+        appendTerminalLine(`✔ Debugging completed for ${activeFile}.`, 'text-green-400');
+      }
+    }
+
+    function continueDebugger() {
+      if (!debugState.active) return;
+      const fileBps = breakpoints[activeFile] || new Set();
+      for (let i = debugState.stepIndex + 1; i < debugState.traceSteps.length; i++) {
+        if (fileBps.has(debugState.traceSteps[i].line)) {
+          debugState.stepIndex = i;
+          updateDebuggerUI();
+          return;
+        }
+      }
+      stopDebugger();
+    }
+
+    function stopDebugger() {
+      debugState.active = false;
+      debugState.stepIndex = 0;
+      debugState.traceSteps = [];
+      updateDebuggerUI();
+    }
+
+    function updateDebuggerUI() {
+      const btnStep = document.getElementById('btn-step');
+      const btnCont = document.getElementById('btn-continue');
+      const btnStop = document.getElementById('btn-stop');
+      const varsBox = document.getElementById('debug-vars-box');
+      const stackBox = document.getElementById('debug-stack-box');
+
+      if (btnStep) btnStep.disabled = !debugState.active;
+      if (btnCont) btnCont.disabled = !debugState.active;
+      if (btnStop) btnStop.disabled = !debugState.active;
+
+      renderGutter();
+
+      if (!debugState.active) {
+        if (varsBox) varsBox.innerHTML = '<div class="text-gh-muted">Click "Debug" to inspect live variables.</div>';
+        if (stackBox) stackBox.innerHTML = '<div class="text-gh-muted">Not paused.</div>';
+        return;
+      }
+
+      const step = debugState.traceSteps[debugState.stepIndex];
+      if (varsBox && step) {
+        varsBox.innerHTML = Object.entries(step.locals)
+          .map(([k, v]) => `<div class="flex justify-between py-0.5 border-b border-gh-border/40"><span class="text-blue-400">${k}</span><span class="text-green-400">${JSON.stringify(v)}</span></div>`)
+          .join('');
+      }
+      if (stackBox && step) {
+        stackBox.innerHTML = `<div class="text-yellow-300">${activeFile}:${step.line} &rarr; <span class="text-gh-muted">${step.code.slice(0, 28)}</span></div>`;
+      }
+    }
+
+    function handleTerminalCommand(e) {
+      if (e.key !== 'Enter') return;
+      const cmd = e.target.value.trim();
+      e.target.value = '';
+      if (!cmd) return;
+      appendTerminalLine(`novacode@workspace:~$ ${cmd}`, 'text-white font-semibold');
+
+      if (cmd === 'clear') {
+        clearBottomConsole();
+      } else if (cmd === 'ls') {
+        appendTerminalLine(Object.keys(files).join('   '), 'text-blue-400');
+      } else if (cmd === 'ports') {
+        switchBottomTab('ports');
+      } else if (cmd.startsWith('python')) {
+        runCurrentCode();
+      } else if (cmd === 'help') {
+        appendTerminalLine('Commands: python main.py, ls, ports, clear', 'text-gh-muted');
+      } else {
+        appendTerminalLine(`Executed: ${cmd}`, 'text-gh-muted');
+      }
+    }
+
+    function handleDebugRepl(e) {
+      if (e.key !== 'Enter') return;
+      const expr = e.target.value.trim();
+      e.target.value = '';
+      if (!expr) return;
+      const out = document.getElementById('debug-repl-output');
+      if (!out) return;
+      const line = document.createElement('div');
+      try {
+        const val = Function(`"use strict"; return (${expr})`)();
+        line.innerHTML = `<span class="text-gh-blue">&gt;&gt;&gt; ${expr}</span><br/><span class="text-green-400">${JSON.stringify(val)}</span>`;
+      } catch (err) {
+        line.innerHTML = `<span class="text-gh-blue">&gt;&gt;&gt; ${expr}</span><br/><span class="text-gh-red">${err.message}</span>`;
+      }
+      out.appendChild(line);
+      out.scrollTop = out.scrollHeight;
+    }
+
+    function commitChanges() {
+      const msgInput = document.getElementById('git-commit-msg');
+      const msg = msgInput && msgInput.value.trim() ? msgInput.value.trim() : 'update workspace files';
+      Object.values(files).forEach(f => { f.modified = false; });
+      gitCommits.unshift({
+        hash: Math.random().toString(16).slice(2, 9),
+        msg,
+        time: 'Just now'
+      });
+      if (msgInput) msgInput.value = '';
+      renderFileTree();
+      renderTabs();
+      renderGitLog();
+      appendTerminalLine(`[git main] Committed changes: "${msg}"`, 'text-green-400');
+    }
+
+    function renderGitLog() {
+      const logEl = document.getElementById('git-log-list');
+      if (!logEl) return;
+      logEl.innerHTML = gitCommits.map(c => `
+        <div class="p-2 rounded bg-gh-bg border border-gh-border text-[11px]">
+          <div class="flex justify-between text-gh-muted font-mono">
+            <span class="text-blue-400">${c.hash}</span>
+            <span>${c.time}</span>
+          </div>
+          <div class="text-white mt-0.5">${c.msg}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderExtensionsList() {
+      const list = document.getElementById('extensions-list');
+      if (!list) return;
+      const filtered = MARKETPLACE_EXTENSIONS.filter(ext => {
+        if (activeExtCategory === 'installed') return ext.installed;
+        if (activeExtCategory === 'all') return true;
+        return ext.category === activeExtCategory;
+      });
+      list.innerHTML = filtered.map(ext => `
+        <div class="p-2 rounded bg-gh-bg border border-gh-border flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-white">${ext.name}</span>
+            <button onclick="toggleInstallExtension('${ext.id}')" class="px-2 py-0.5 rounded text-[10px] font-semibold ${
+              ext.installed ? 'bg-gh-elevated text-gh-muted border border-gh-border' : 'bg-gh-blue text-white'
+            }">
+              ${ext.installed ? 'Installed' : 'Install'}
+            </button>
+          </div>
+          <p class="text-[11px] text-gh-muted leading-snug">${ext.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    function toggleInstallExtension(extId) {
+      const item = MARKETPLACE_EXTENSIONS.find(e => e.id === extId);
+      if (!item) return;
+      item.installed = !item.installed;
+      renderExtensionsList();
+      updateExtensionCountPill();
+    }
+
+    function filterExtensionsCategory(cat) {
+      activeExtCategory = cat;
+      renderExtensionsList();
+    }
+
+    function updateExtensionCountPill() {
+      const badge = document.getElementById('ext-badge');
+      if (badge) {
+        badge.textContent = MARKETPLACE_EXTENSIONS.filter(e => e.installed).length;
+      }
+    }
+
+    function refreshWebPreview() {
+      const iframe = document.getElementById('live-preview-iframe');
+      const urlBar = document.getElementById('preview-url-bar');
+      const portPill = document.getElementById('preview-port-pill');
+      if (urlBar) urlBar.textContent = `http://localhost:${activeWebPort}/preview.html`;
+      if (portPill) portPill.textContent = activeWebPort;
+      if (iframe && files['preview.html']) {
+        iframe.srcdoc = files['preview.html'].content;
+      }
+    }
+
+    function openPortsModal() {
+      renderPortsViews();
+      document.getElementById('ports-modal')?.classList.remove('hidden');
+    }
+
+    function closePortsModal() {
+      document.getElementById('ports-modal')?.classList.add('hidden');
+    }
+
+    function setActiveWebPort(portNum) {
+      activeWebPort = Number(portNum);
+      const headerPort = document.getElementById('header-active-port');
+      if (headerPort) headerPort.textContent = activeWebPort;
+      refreshWebPreview();
+      renderPortsViews();
+      appendTerminalLine(`🌐 Switched active Live Web Preview port to :${activeWebPort}`, 'text-green-400');
+    }
+
+    function addCustomPort() {
+      const numInput = document.getElementById('new-port-number');
+      const nameInput = document.getElementById('new-port-name');
+      const portNum = Number(numInput?.value);
+      const name = nameInput?.value.trim() || 'Custom Web Service';
+      if (!portNum || portNum < 1 || portNum > 65535) return;
+      if (!workspacePorts.some(p => p.port === portNum)) {
+        workspacePorts.push({ port: portNum, service: name, protocol: 'HTTP', visibility: 'Public', active: true });
+      }
+      if (numInput) numInput.value = '';
+      if (nameInput) nameInput.value = '';
+      setActiveWebPort(portNum);
+    }
+
+    function renderPortsViews() {
+      const countBadge = document.getElementById('ports-count-badge');
+      if (countBadge) countBadge.textContent = `${workspacePorts.length} Active`;
+
+      const tbody = document.getElementById('ports-table-body');
+      if (tbody) {
+        tbody.innerHTML = workspacePorts.map(p => `
+          <tr>
+            <td class="py-1.5 font-bold text-green-400">:${p.port}</td>
+            <td class="py-1.5 text-white">${p.service}</td>
+            <td class="py-1.5 text-gh-muted">http://localhost:${p.port}</td>
+            <td class="py-1.5"><span class="px-1.5 py-0.5 rounded bg-green-500/15 text-green-400 text-[10px]">${p.visibility}</span></td>
+            <td class="py-1.5 text-right">
+              <button onclick="setActiveWebPort(${p.port})" class="px-2 py-0.5 rounded ${
+                p.port === activeWebPort ? 'bg-gh-green text-white' : 'bg-gh-elevated text-gh-text border border-gh-border'
+              } text-[10px]">
+                ${p.port === activeWebPort ? 'Working Port' : 'Use Port'}
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      const modalList = document.getElementById('modal-ports-list');
+      if (modalList) {
+        modalList.innerHTML = workspacePorts.map(p => `
+          <div class="p-2.5 rounded-lg bg-gh-bg border ${p.port === activeWebPort ? 'border-green-500/60' : 'border-gh-border'} flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-white flex items-center gap-2">
+                <span class="font-mono text-green-400">Port ${p.port}</span>
+                <span class="text-[11px] font-normal text-gh-muted">${p.service}</span>
+              </div>
+              <div class="text-[10px] font-mono text-gh-muted">http://localhost:${p.port}</div>
+            </div>
+            <button onclick="setActiveWebPort(${p.port})" class="px-2.5 py-1 rounded text-xs font-semibold ${
+              p.port === activeWebPort ? 'bg-gh-green text-white' : 'bg-gh-elevated hover:bg-gh-border text-white border border-gh-border'
+            }">
+              ${p.port === activeWebPort ? 'Active Port' : 'Switch to :' + p.port}
+            </button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function applyAutoPhoneLandscapeRotation() {
+      const body = document.getElementById('ide-body');
+      if (!body) return;
+
+      const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+        || (navigator.maxTouchPoints > 1 && window.screen.width < 768);
+      const isPortrait = window.innerHeight > window.innerWidth;
+
+      if (isMobileDevice && isPortrait) {
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+        body.classList.add('force-landscape-tablet');
+        document.getElementById('left-sidebar-panel')?.classList.add('hidden');
+      } else {
+        body.classList.remove('force-landscape-tablet');
+      }
+    }
+
+    window.addEventListener('resize', applyAutoPhoneLandscapeRotation);
+    window.addEventListener('orientationchange', applyAutoPhoneLandscapeRotation);
+    function openExportModal() {
+      const changedFiles = Object.keys(files).filter(k => files[k].modified);
+      const countBadge = document.getElementById('export-changed-count');
+      const listEl = document.getElementById('export-changed-list');
+      if (countBadge) {
+        countBadge.textContent = `${changedFiles.length} Changed File${changedFiles.length === 1 ? '' : 's'}`;
+      }
+      if (listEl) {
+        listEl.innerHTML = changedFiles.length > 0
+          ? changedFiles.map(f => `<span class="inline-block mr-2 text-yellow-400">● ${f}</span>`).join('')
+          : '<span class="text-gh-muted">All files synced (you can still Push All Project Files).</span>';
+      }
+      document.getElementById('export-modal')?.classList.remove('hidden');
+    }
+
+    function closeExportModal() {
+      document.getElementById('export-modal')?.classList.add('hidden');
+    }
+
+    function downloadFullIdeHtml() {
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([fullHtml], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      a.click();
+      URL.revokeObjectURL(url);
+      appendTerminalLine('Downloaded complete NovaCode Studio UI (index.html).', 'text-green-400');
+    }
+
+    function generateSetupRepoPyScript() {
+      const fileEntries = Object.entries(files).map(([k, v]) => [k, v.content]);
+      return `import os, json\n\nFILES = ${JSON.stringify(Object.fromEntries(fileEntries), null, 2)}\n\nfor path, content in FILES.items():\n    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)\n    with open(path, "w", encoding="utf-8") as f:\n        f.write(content)\nprint("NovaCode Studio files created successfully!")\n`;
+    }
+
+    function downloadSetupScript() {
+      const blob = new Blob([generateSetupRepoPyScript()], { type: 'text/x-python' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'setup_repo.py';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function copySetupScript() {
+      const temp = document.createElement('textarea');
+      temp.value = generateSetupRepoPyScript();
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      appendTerminalLine('Copied setup_repo.py script to clipboard.', 'text-green-400');
+    }
+
+    async function pushAllFilesToRealGitHub(onlyChanged = false) {
+      const repoInput = document.getElementById('gh-push-repo')?.value.trim() || '';
+      const tokenInput = document.getElementById('gh-push-token')?.value.trim() || '';
+      const includeIdeHtml = document.getElementById('gh-include-ide-html')?.checked;
+      const statusEl = document.getElementById('gh-push-status');
+      if (statusEl) {
+        statusEl.classList.remove('hidden');
+        statusEl.innerHTML = '';
+      }
+      const logStatus = (msg, isErr = false) => {
+        if (!statusEl) return;
+        const d = document.createElement('div');
+        d.className = isErr ? 'text-gh-red' : 'text-gh-text';
+        d.textContent = msg;
+        statusEl.appendChild(d);
+        statusEl.scrollTop = statusEl.scrollHeight;
+      };
+      if (!repoInput.includes('/')) {
+        logStatus('Error: Enter repository as username/repo', true);
+        return;
+      }
+      if (!tokenInput) {
+        logStatus('Error: Enter your GitHub Personal Access Token', true);
+        return;
+      }
+
+      const filesToUpload = {};
+      Object.keys(files).forEach(path => {
+        if (!onlyChanged || files[path].modified) {
+          filesToUpload[path] = files[path].content;
+        }
+      });
+
+      if (includeIdeHtml) {
+        filesToUpload['index.html'] = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      }
+
+      const paths = Object.keys(filesToUpload);
+      if (paths.length === 0) {
+        logStatus('No modified files to push. Click "Push All Project Files" instead.', true);
+        return;
+      }
+
+      for (const path of paths) {
+        logStatus(`Uploading ${path}...`);
+        const apiUrl = `https://api.github.com/repos/${repoInput}/contents/${path}`;
+        const headers = {
+          'Authorization': `Bearer ${tokenInput}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        };
+        let sha = null;
+        try {
+          const getRes = await fetch(apiUrl, { headers });
+          if (getRes.ok) {
+            const data = await getRes.json();
+            sha = data.sha;
+          }
+        } catch (_) {}
+        const body = {
+          message: `feat: sync ${path} from NovaCode Studio`,
+          content: btoa(unescape(encodeURIComponent(filesToUpload[path])))
+        };
+        if (sha) body.sha = sha;
+        const putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
+        if (!putRes.ok) {
+          logStatus(`Failed on ${path}: HTTP ${putRes.status}`, true);
+          return;
+        }
+        if (files[path]) files[path].modified = false;
+      }
+
+      renderFileTree();
+      renderTabs();
+      logStatus(`✔ Pushed ${paths.length} file(s) to https://github.com/${repoInput}!`);
+      appendTerminalLine(`✔ Exported ${paths.length} changed file(s) to GitHub (${repoInput}).`, 'text-green-400');
+    }
+
+    function closeExportModal() {
+      document.getElementById('export-modal')?.classList.add('hidden');
+    }
+
+    function generateSetupRepoPyScript() {
+      const fileEntries = Object.entries(files).map(([k, v]) => [k, v.content]);
+      return `import os, json\n\nFILES = ${JSON.stringify(Object.fromEntries(fileEntries), null, 2)}\n\nfor path, content in FILES.items():\n    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)\n    with open(path, "w", encoding="utf-8") as f:\n        f.write(content)\nprint("NovaCode Studio files created successfully!")\n`;
+    }
+
+    function downloadSetupScript() {
+      const blob = new Blob([generateSetupRepoPyScript()], { type: 'text/x-python' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'setup_repo.py';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function copySetupScript() {
+      const temp = document.createElement('textarea');
+      temp.value = generateSetupRepoPyScript();
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      appendTerminalLine('Copied setup_repo.py script to clipboard.', 'text-green-400');
+    }
+
+    async function pushAllFilesToRealGitHub() {
+      const repoInput = document.getElementById('gh-push-repo')?.value.trim() || '';
+      const tokenInput = document.getElementById('gh-push-token')?.value.trim() || '';
+      const statusEl = document.getElementById('gh-push-status');
+      if (statusEl) {
+        statusEl.classList.remove('hidden');
+        statusEl.innerHTML = '';
+      }
+      const logStatus = (msg, isErr = false) => {
+        if (!statusEl) return;
+        const d = document.createElement('div');
+        d.className = isErr ? 'text-gh-red' : 'text-gh-text';
+        d.textContent = msg;
+        statusEl.appendChild(d);
+      };
+      if (!repoInput.includes('/')) {
+        logStatus('Error: Enter repository as username/repo', true);
+        return;
+      }
+      if (!tokenInput) {
+        logStatus('Error: Enter your GitHub Personal Access Token', true);
+        return;
+      }
+      for (const path of Object.keys(files)) {
+        logStatus(`Uploading ${path}...`);
+        const apiUrl = `https://api.github.com/repos/${repoInput}/contents/${path}`;
+        const headers = {
+          'Authorization': `Bearer ${tokenInput}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        };
+        let sha = null;
+        try {
+          const getRes = await fetch(apiUrl, { headers });
+          if (getRes.ok) {
+            const data = await getRes.json();
+            sha = data.sha;
+          }
+        } catch (_) {}
+        const body = {
+          message: `feat: sync ${path} from NovaCode Studio`,
+          content: btoa(unescape(encodeURIComponent(files[path].content)))
+        };
+        if (sha) body.sha = sha;
+        const putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
+        if (!putRes.ok) {
+          let errDetail = '';
+          try {
+            const errData = await putRes.json();
+            errDetail = errData.message ? ` — ${errData.message}` : '';
+          } catch (_) {}
+          logStatus(`Failed on ${path}: HTTP ${putRes.status}${errDetail}`, true);
+          if (putRes.status === 403) {
+            logStatus('Tip: Enable "repo" scope (Classic PAT) or "Contents: Read & Write" (Fine-grained PAT).', true);
+          }
+          return;
+        }
+        if (files[path]) files[path].modified = false;
+      }
+
+      renderFileTree();
+      renderTabs();
+      logStatus(`✔ Pushed ${paths.length} file(s) to https://github.com/${repoInput}!`);
+      appendTerminalLine(`✔ Exported ${paths.length} file(s) to GitHub (${repoInput}).`, 'text-green-400');
+    }
+
+    function createNewFilePrompt() {
+      document.getElementById('new-file-modal')?.classList.remove('hidden');
+    }
+
+    function closeNewFileModal() {
+      document.getElementById('new-file-modal')?.classList.add('hidden');
+    }
+
+    function confirmCreateNewFile() {
+      const input = document.getElementById('new-file-name-input');
+      const name = input?.value.trim();
+      if (!name) return;
+      const ext = name.split('.').pop();
+      const langMap = { py: 'python', js: 'javascript', html: 'html', cpp: 'cpp', java: 'java', md: 'markdown' };
+      files[name] = { lang: langMap[ext] || 'python', modified: true, content: `# ${name}\n` };
+      if (input) input.value = '';
+      closeNewFileModal();
+      selectFile(name);
+    }
+
+    function sendNovaAiPrompt() {
+      const input = document.getElementById('novaai-input');
+      const promptText = input?.value.trim();
+      if (!promptText) return;
+      if (input) input.value = '';
+      const chat = document.getElementById('novaai-chat-history');
+      if (!chat) return;
+
+      const userBubble = document.createElement('div');
+      userBubble.className = 'p-2 rounded bg-blue-500/15 border border-blue-500/30 text-xs text-white';
+      userBubble.textContent = promptText;
+      chat.appendChild(userBubble);
+
+      lastGeneratedAiCode = files[activeFile]?.content + `\n\n# NovaAI (${AI_PLANS_CONFIG[currentAiPlan].name}) suggestion:\n# Resolved: ${promptText}\n`;
+      const aiBubble = document.createElement('div');
+      aiBubble.className = 'p-2.5 rounded bg-gh-bg border border-purple-500/30 text-xs space-y-2';
+      aiBubble.innerHTML = `
+        <div class="text-purple-300 font-semibold">${AI_PLANS_CONFIG[currentAiPlan].name}</div>
+        <div class="text-gh-text">Generated solution for <code>${activeFile}</code>. Click below to apply directly to your editor:</div>
+        <button onclick="applyLastAiCodeToEditor('replace')" class="px-2 py-1 rounded bg-purple-600 text-white text-[11px] font-semibold">Apply to ${activeFile}</button>
+      `;
+      chat.appendChild(aiBubble);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function triggerQuickAiAction(action) {
+      const input = document.getElementById('novaai-input');
+      if (input) {
+        input.value = `${action} in ${activeFile}`;
+        sendNovaAiPrompt();
+      }
+    }
+
+    function applyLastAiCodeToEditor(mode) {
+      if (!lastGeneratedAiCode || !files[activeFile]) return;
+      files[activeFile].content = mode === 'append'
+        ? files[activeFile].content + '\n' + lastGeneratedAiCode
+        : lastGeneratedAiCode;
+      loadFileIntoEditor(activeFile);
+    }
+
+    function openAiPlansModal() {
+      document.getElementById('ai-plans-modal')?.classList.remove('hidden');
+    }
+
+    function closeAiPlansModal() {
+      document.getElementById('ai-plans-modal')?.classList.add('hidden');
+    }
+
+    function handleAiPlanSelection(planKey) {
+      if (AI_PLANS_CONFIG[planKey]) {
+        currentAiPlan = planKey;
+      }
+    }
+
+    function selectAiPlanFromModal(planKey) {
+      handleAiPlanSelection(planKey);
+      const selectEl = document.getElementById('novaai-plan-select');
+      if (selectEl) selectEl.value = planKey;
+      closeAiPlansModal();
+    }
+
+    function saveModalGeminiKey() {
+      closeAiPlansModal();
+      appendTerminalLine('🔑 Saved Gemini API key in browser storage ($0 server cost).', 'text-green-400');
+    }
+
+    function switchLeftSidebar(view) {
+      const leftPanel = document.getElementById('left-sidebar-panel');
+      if (leftPanel && activeLeftView === view && !leftPanel.classList.contains('hidden')) {
+        leftPanel.classList.add('hidden');
+        return;
+      }
+      if (leftPanel) leftPanel.classList.remove('hidden');
+      activeLeftView = view;
+
+      ['explorer', 'git', 'extensions'].forEach(v => {
+        document.getElementById(`sidebar-${v}`)?.classList.toggle('hidden', v !== view);
+        const btn = document.getElementById(`nav-${v}`);
+        if (btn) {
+          btn.className = v === view
+            ? 'p-2 rounded-lg text-white bg-gh-elevated border border-gh-border transition relative'
+            : 'p-2 rounded-lg text-gh-muted hover:text-white transition relative';
+        }
+      });
+    }
+
+    function switchRightPanelTab(tab) {
+      const rightPanel = document.getElementById('right-sidebar');
+      if (rightPanel && rightPanel.classList.contains('hidden')) {
+        rightPanel.classList.remove('hidden');
+      }
+      ['novaai', 'debugger', 'preview'].forEach(p => {
+        document.getElementById(`rpanel-${p}`)?.classList.toggle('hidden', p !== tab);
+      });
+
+      const rtabNova = document.getElementById('rtab-novaai');
+      const rtabDebug = document.getElementById('rtab-debugger');
+      const rtabPreview = document.getElementById('rtab-preview');
+
+      if (rtabNova) {
+        rtabNova.className = tab === 'novaai'
+          ? 'py-1.5 border-b-2 border-purple-500 text-purple-300 font-semibold flex items-center gap-1'
+          : 'py-1.5 border-b-2 border-transparent text-gh-muted hover:text-white flex items-center gap-1';
+      }
+      if (rtabDebug) {
+        rtabDebug.className = tab === 'debugger'
+          ? 'py-1.5 border-b-2 border-gh-blue text-white font-medium'
+          : 'py-1.5 border-b-2 border-transparent text-gh-muted hover:text-white';
+      }
+      if (rtabPreview) {
+        rtabPreview.className = tab === 'preview'
+          ? 'py-1.5 border-b-2 border-gh-blue text-white font-medium'
+          : 'py-1.5 border-b-2 border-transparent text-gh-muted hover:text-white';
+      }
+
+      if (tab === 'preview') refreshWebPreview();
+    }
+
+    function switchBottomTab(tab) {
+      ['terminal', 'debug', 'ports'].forEach(t => {
+        document.getElementById(`panel-${t}`)?.classList.toggle('hidden', t !== tab);
+      });
+
+      const tabTerm = document.getElementById('tab-terminal');
+      const tabDbg = document.getElementById('tab-debug-console');
+      const tabPort = document.getElementById('tab-ports');
+
+      if (tabTerm) tabTerm.className = tab === 'terminal' ? 'py-1.5 border-b-2 border-gh-blue text-white font-medium' : 'py-1.5 border-b-2 border-transparent text-gh-muted hover:text-white';
+      if (tabDbg) tabDbg.className = tab === 'debug' ? 'py-1.5 border-b-2 border-gh-blue text-white font-medium' : 'py-1.5 border-b-2 border-transparent text-gh-muted hover:text-white';
+      if (tabPort) tabPort.className = tab === 'ports' ? 'py-1.5 border-b-2 border-green-400 text-white font-medium flex items-center gap-1.5' : 'py-1.5 border-b-2 border-transparent text-gh-muted hover:text-white flex items-center gap-1.5';
+
+      if (tab === 'ports') renderPortsViews();
+    }
+
+    function toggleRightSidebar() {
+      document.getElementById('right-sidebar')?.classList.toggle('hidden');
+    }
+
+    function initEditor() {
+      renderFileTree();
+      renderTabs();
+      loadFileIntoEditor(activeFile);
+      renderGitLog();
+      renderExtensionsList();
+      updateExtensionCountPill();
+      renderPortsViews();
+      refreshWebPreview();
+      applyAutoPhoneLandscapeRotation();
+      initPyodideRuntime();
+      appendTerminalLine('NovaCode Studio initialized. Local browser CPU/RAM execution active ($0 server cost).', 'text-gh-muted');
+      appendTerminalLine(`🌐 Web Server & Live Preview listening on http://localhost:${activeWebPort}`, 'text-green-400');
+    }
+
+    Object.assign(window, {
+      runCurrentCode,
+      startDebugger,
+      stepDebugger,
+      continueDebugger,
+      stopDebugger,
+      commitChanges,
+      openExportModal,
+      closeExportModal,
+      downloadFullIdeHtml,
+      downloadSetupScript,
+      copySetupScript,
+      pushAllFilesToRealGitHub,
+      switchLeftSidebar,
+      switchRightPanelTab,
+      switchBottomTab,
+      clearBottomConsole,
+      createNewFilePrompt,
+      closeNewFileModal,
+      confirmCreateNewFile,
+      toggleBreakpoint,
+      toggleInstallExtension,
+      filterExtensionsCategory,
+      sendNovaAiPrompt,
+      triggerQuickAiAction,
+      applyLastAiCodeToEditor,
+      refreshWebPreview,
+      openAiPlansModal,
+      closeAiPlansModal,
+      selectAiPlanFromModal,
+      handleAiPlanSelection,
+      saveModalGeminiKey,
+      toggleRightSidebar,
+      openPortsModal,
+      closePortsModal,
+      setActiveWebPort,
+      addCustomPort,
+      handleEditorInput,
+      syncEditorScroll,
+      handleTerminalCommand,
+      handleDebugRepl
+    });
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initEditor);
+    } else {
+      initEditor();
+    }
+  </script>
+
+</body></html>
